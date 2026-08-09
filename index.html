@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SLAMFORCE 3D - Next-Gen WebGL Wrestling Arena</title>
+    <meta name="description" content="Experience high-fidelity 3D WebGL wrestling in your browser. Fight as The Colossus, Apex, or Viper. Master combos, execute dynamic grapples, and climb the level progression leaderboard." />
+    <!-- Google Fonts for premium typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <!-- 3D Render Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Post-Processing & Special FX Canvas/Overlay -->
+    <div id="screen-flash" class="hidden"></div>
+    <div id="damage-vignette" class="hidden"></div>
+
+    <!-- UI Overlay Layer -->
+    <main id="ui-container">
+      
+      <!-- MAIN MENU -->
+      <section id="main-menu" class="ui-screen active">
+        <div class="brand-header">
+          <span class="tagline">WebGL NEXT-GEN ACTION</span>
+          <h1 class="game-title">SLAMFORCE<span class="highlight">3D</span></h1>
+        </div>
+        
+        <div class="glass-panel main-panel">
+          <div class="career-stats">
+            <span class="stat-label">CAREER POINTS</span>
+            <div id="career-points-display" class="stat-value">000,000</div>
+          </div>
+
+          <div class="menu-actions">
+            <button id="btn-show-char-select" class="btn btn-primary btn-glow">
+              <span class="btn-text">ENTER THE RING</span>
+              <span class="btn-shimmer"></span>
+            </button>
+            <button id="btn-show-controls" class="btn btn-secondary">
+              <span class="btn-text">CONTROLS & TRAINING</span>
+            </button>
+          </div>
+        </div>
+
+        <footer class="footer-note">
+          Powered by Three.js & GSAP • Real-Time PBR Sweat Shader Engine
+        </footer>
+      </section>
+
+      <!-- CHARACTER & DIFFICULTY SELECTION -->
+      <section id="character-select" class="ui-screen hidden">
+        <button id="btn-back-to-menu" class="btn-back">&larr; BACK</button>
+        <h2 class="section-title">SELECT YOUR CHAMPION</h2>
+        
+        <!-- Character Carousel/Grid -->
+        <div class="character-grid">
+          
+          <!-- Character Card 1 -->
+          <article class="char-card active" data-wrestler="colossus" id="card-colossus">
+            <div class="card-glow" style="--card-color: #ffd700"></div>
+            <div class="char-image-placeholder titan"></div>
+            <div class="char-info">
+              <h3 class="char-name">THE COLOSSUS</h3>
+              <p class="char-desc">A mountain of pure titanium muscle. Delivers devastating, earth-shaking body slams.</p>
+              <div class="char-stats-box">
+                <div class="stat-bar-container">
+                  <span>POWER</span>
+                  <div class="stat-bar"><div class="fill" style="width: 95%"></div></div>
+                </div>
+                <div class="stat-bar-container">
+                  <span>SPEED</span>
+                  <div class="stat-bar"><div class="fill" style="width: 45%"></div></div>
+                </div>
+                <div class="stat-bar-container">
+                  <span>AGILITY</span>
+                  <div class="stat-bar"><div class="fill" style="width: 35%"></div></div>
+                </div>
+              </div>
+              <span class="special-move-tag">SPECIAL: TECTONIC POWERBOMB</span>
+            </div>
+          </article>
+
+          <!-- Character Card 2 -->
+          <article class="char-card" data-wrestler="apex" id="card-apex">
+            <div class="card-glow" style="--card-color: #00ffff"></div>
+            <div class="char-image-placeholder cyber"></div>
+            <div class="char-info">
+              <h3 class="char-name">APEX</h3>
+              <p class="char-desc">Synthetically enhanced cyber-wrestler. Highly agile, striking with lightning neon speed.</p>
+              <div class="char-stats-box">
+                <div class="stat-bar-container">
+                  <span>POWER</span>
+                  <div class="stat-bar"><div class="fill" style="width: 70%"></div></div>
+                </div>
+                <div class="stat-bar-container">
+                  <span>SPEED</span>
+                  <div class="stat-bar"><div class="fill" style="width: 85%"></div></div>
+                </div>
+                <div class="stat-bar-container">
+                  <span>AGILITY</span>
+                  <div class="stat-bar"><div class="fill" style="width: 90%"></div></div>
+                </div>
+              </div>
+              <span class="special-move-tag">SPECIAL: CYBERNETIC CHOKESLAM</span>
+            </div>
+          </article>
+
+          <!-- Character Card 3 -->
+          <article class="char-card" data-wrestler="viper" id="card-viper">
+            <div class="card-glow" style="--card-color: #ff3333"></div>
+            <div class="char-image-placeholder luchador"></div>
+            <div class="char-info">
+              <h3 class="char-name">VIPER</h3>
+              <p class="char-desc">Flamboyant masked Luchador. Defies gravity with high-flying, acrobatic suplexes.</p>
+              <div class="char-stats-box">
+                <div class="stat-bar-container">
+                  <span>POWER</span>
+                  <div class="stat-bar"><div class="fill" style="width: 55%"></div></div>
+                </div>
+                <div class="stat-bar-container">
+                  <span>SPEED</span>
+                  <div class="stat-bar"><div class="fill" style="width: 95%"></div></div>
+                </div>
+                <div class="stat-bar-container">
+                  <span>AGILITY</span>
+                  <div class="stat-bar"><div class="fill" style="width: 95%"></div></div>
+                </div>
+              </div>
+              <span class="special-move-tag">SPECIAL: HURRICANE SUPLEX</span>
+            </div>
+          </article>
+
+        </div>
+
+        <!-- Difficulty Settings -->
+        <div class="difficulty-selection glass-panel">
+          <h3>CHOOSE DIFFICULTY</h3>
+          <div class="difficulty-options">
+            
+            <button id="diff-1" class="diff-btn active" data-level="1">
+              <div class="diff-title">LEVEL 1</div>
+              <div class="diff-subtitle">EASY</div>
+            </button>
+
+            <button id="diff-2" class="diff-btn locked" data-level="2">
+              <div class="diff-title">LEVEL 2 <span class="lock-icon">🔒</span></div>
+              <div class="diff-subtitle">MEDIUM</div>
+              <div class="unlock-req">Requires 5,000 Points</div>
+            </button>
+
+            <button id="diff-3" class="diff-btn locked" data-level="3">
+              <div class="diff-title">LEVEL 3 <span class="lock-icon">🔒</span></div>
+              <div class="diff-subtitle">HARD</div>
+              <div class="unlock-req">Requires 15,000 Points</div>
+            </button>
+
+          </div>
+        </div>
+
+        <!-- Launch Button -->
+        <button id="btn-launch-match" class="btn btn-primary btn-glow large">
+          <span class="btn-text">START MATCH</span>
+          <span class="btn-shimmer"></span>
+        </button>
+      </section>
+
+      <!-- CONTROLS MODAL -->
+      <dialog id="controls-modal-dialog" class="glass-panel modal-dialog">
+        <h2 class="modal-title">COMBAT TRAINING</h2>
+        <div class="controls-content">
+          <div class="control-row">
+            <kbd class="key-cap">A</kbd> <kbd class="key-cap">D</kbd>
+            <span class="control-desc">Move Left / Right</span>
+          </div>
+          <div class="control-row">
+            <kbd class="key-cap">J</kbd>
+            <span class="control-desc">Light Punch (Fast, builds combos)</span>
+          </div>
+          <div class="control-row">
+            <kbd class="key-cap">K</kbd>
+            <span class="control-desc">Heavy Kick (Pushes back & high damage)</span>
+          </div>
+          <div class="control-row">
+            <kbd class="key-cap">I</kbd>
+            <span class="control-desc">Block (Reduces damage & stops combos)</span>
+          </div>
+          <div class="control-row">
+            <kbd class="key-cap">L</kbd>
+            <span class="control-desc">Grapple / Trigger Wrestler's Special Slam</span>
+          </div>
+          <div class="control-row">
+            <kbd class="key-cap">Space</kbd>
+            <span class="control-desc">Trigger Pin (when opponent is down) / Mash to Kickout</span>
+          </div>
+          
+          <div class="tips-box">
+            <h4>💡 PRO CHAMPION TIPS:</h4>
+            <ul>
+              <li><strong>Combos:</strong> String strikes together to raise the points multiplier!</li>
+              <li><strong>Counters:</strong> Press Block (I) *exactly* as the AI strikes to stun them.</li>
+              <li><strong>Specials:</strong> Grapples (L) trigger dynamic camera angles and reward massive bonus points!</li>
+            </ul>
+          </div>
+        </div>
+        <button id="btn-close-controls" class="btn btn-secondary">BACK TO MENU</button>
+      </dialog>
+
+      <!-- IN-GAME HUD -->
+      <section id="game-hud" class="ui-screen hidden">
+        <!-- Top Health Bar Wrapper -->
+        <header class="hud-top">
+          <!-- Player Health -->
+          <div class="fighter-status player">
+            <div class="fighter-meta">
+              <span id="player-hud-name" class="fighter-name">PLAYER</span>
+              <span class="fighter-role">PLAYER</span>
+            </div>
+            <div class="health-bar-wrapper">
+              <div id="player-health" class="health-bar-fill green-gradient" style="width: 100%"></div>
+              <div id="player-health-delay" class="health-bar-delay" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <!-- Central Timer & Score -->
+          <div class="hud-center">
+            <div id="game-timer" class="game-timer">02:00</div>
+            <div class="level-indicator"><span id="hud-level-text">LEVEL 1 - EASY</span></div>
+          </div>
+
+          <!-- Opponent Health -->
+          <div class="fighter-status opponent">
+            <div class="fighter-meta">
+              <span id="opp-hud-name" class="fighter-name">OPPONENT</span>
+              <span class="fighter-role">AI OPPONENT</span>
+            </div>
+            <div class="health-bar-wrapper">
+              <div id="opp-health" class="health-bar-fill green-gradient" style="width: 100%"></div>
+              <div id="opp-health-delay" class="health-bar-delay" style="width: 100%"></div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Bottom Stats Panel -->
+        <footer class="hud-bottom">
+          <div class="hud-score-card">
+            <div class="coin-icon">💰</div>
+            <div class="hud-score-labels">
+              <span class="hud-label">MATCH SCORE</span>
+              <div id="match-score" class="hud-value">00,000</div>
+            </div>
+          </div>
+          
+          <div id="combo-badge" class="combo-badge hidden">
+            <div id="combo-multiplier" class="combo-number">x2</div>
+            <span class="combo-label">COMBO!</span>
+          </div>
+        </footer>
+
+        <!-- Interaction Prompt Overlay (MASH SPACEBAR FOR KICKOUT / REF COUNTING) -->
+        <div id="pin-prompt" class="hidden">
+          <div class="mash-meter-container">
+            <h3 id="pin-message">MASH SPACE TO KICK OUT!</h3>
+            <div class="mash-bar">
+              <div id="mash-fill" class="mash-fill" style="width: 0%"></div>
+            </div>
+            <div class="key-hint"><kbd>SPACE</kbd></div>
+          </div>
+        </div>
+
+        <!-- 3D-to-2D Projected Popups Container -->
+        <div id="points-popup-container"></div>
+      </section>
+
+      <!-- REFEREE PIN COUNT OVERLAY -->
+      <section id="ref-count-screen" class="ui-screen hidden">
+        <div class="ref-count-box">
+          <span class="ref-text">REFEREE PIN COUNT</span>
+          <div id="ref-number" class="ref-number">1</div>
+        </div>
+      </section>
+
+      <!-- MATCH RESULTS (VICTORY / DEFEAT) -->
+      <section id="match-results" class="ui-screen hidden">
+        <div class="glass-panel results-panel">
+          <h2 id="result-title" class="result-banner victory">VICTORY!</h2>
+          
+          <div class="results-breakdown">
+            <div class="result-row-stat">
+              <span>Match Points:</span>
+              <strong id="result-match-points" class="highlight-gold">+0</strong>
+            </div>
+            <div class="result-row-stat">
+              <span>New Total Points:</span>
+              <strong id="result-total-points">0</strong>
+            </div>
+          </div>
+
+          <div id="level-unlock-alert" class="level-unlock-alert hidden">
+            <div class="unlock-icon">🎉</div>
+            <div class="unlock-text">
+              <h4>NEW LEVEL UNLOCKED!</h4>
+              <p id="unlock-level-name">Level 2 (Medium) is now available in Select Champion screen.</p>
+            </div>
+          </div>
+
+          <div class="results-actions">
+            <button id="btn-rematch" class="btn btn-primary btn-glow">PLAY AGAIN</button>
+            <button id="btn-return-menu" class="btn btn-secondary">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

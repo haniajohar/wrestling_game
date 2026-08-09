@@ -1,0 +1,312 @@
+import * as THREE from 'three';
+
+export class UIManager {
+  constructor(gameManager) {
+    this.game = gameManager;
+    
+    // Screens
+    this.screens = {
+      menu: document.getElementById('main-menu'),
+      select: document.getElementById('character-select'),
+      hud: document.getElementById('game-hud'),
+      refCount: document.getElementById('ref-count-screen'),
+      results: document.getElementById('match-results')
+    };
+
+    // Dialogs
+    this.controlsDialog = document.getElementById('controls-modal-dialog');
+
+    // HUD Elements
+    this.hud = {
+      playerHealth: document.getElementById('player-health'),
+      playerHealthDelay: document.getElementById('player-health-delay'),
+      oppHealth: document.getElementById('opp-health'),
+      oppHealthDelay: document.getElementById('opp-health-delay'),
+      playerLabel: document.getElementById('player-hud-name'),
+      oppLabel: document.getElementById('opp-hud-name'),
+      timer: document.getElementById('game-timer'),
+      levelText: document.getElementById('hud-level-text'),
+      matchScore: document.getElementById('match-score'),
+      comboBadge: document.getElementById('combo-badge'),
+      comboMultiplier: document.getElementById('combo-multiplier'),
+      pinPrompt: document.getElementById('pin-prompt'),
+      pinMessage: document.getElementById('pin-message'),
+      mashFill: document.getElementById('mash-fill'),
+      popupContainer: document.getElementById('points-popup-container')
+    };
+
+    // Results Screen Elements
+    this.results = {
+      title: document.getElementById('result-title'),
+      matchPoints: document.getElementById('result-match-points'),
+      totalPoints: document.getElementById('result-total-points'),
+      unlockAlert: document.getElementById('level-unlock-alert'),
+      unlockText: document.getElementById('unlock-level-name')
+    };
+
+    // Buttons
+    this.buttons = {
+      enterRing: document.getElementById('btn-show-char-select'),
+      showControls: document.getElementById('btn-show-controls'),
+      closeControls: document.getElementById('btn-close-controls'),
+      backToMenu: document.getElementById('btn-back-to-menu'),
+      launchMatch: document.getElementById('btn-launch-match'),
+      rematch: document.getElementById('btn-rematch'),
+      returnMenu: document.getElementById('btn-return-menu')
+    };
+
+    // Selection properties
+    this.selectedWrestler = 'colossus';
+    this.selectedDifficulty = 1;
+
+    this.setupEventListeners();
+    this.updateCareerProgress();
+  }
+
+  showScreen(screenKey) {
+    // Hide all
+    for (let key in this.screens) {
+      this.screens[key].classList.add('hidden');
+    }
+    // Show active
+    this.screens[screenKey].classList.remove('hidden');
+  }
+
+  updateCareerProgress() {
+    const totalPoints = this.game.careerPoints;
+    document.getElementById('career-points-display').textContent = totalPoints.toLocaleString('en-US', { minimumIntegerDigits: 6 });
+
+    // Lock/Unlock Difficulty levels
+    const btnLvl2 = document.getElementById('diff-2');
+    const btnLvl3 = document.getElementById('diff-3');
+
+    if (totalPoints >= 5000) {
+      btnLvl2.classList.remove('locked');
+      const icon = btnLvl2.querySelector('.lock-icon');
+      if (icon) icon.remove();
+    }
+    if (totalPoints >= 15000) {
+      btnLvl3.classList.remove('locked');
+      const icon = btnLvl3.querySelector('.lock-icon');
+      if (icon) icon.remove();
+    }
+  }
+
+  setupEventListeners() {
+    // Menu navigation
+    this.buttons.enterRing.addEventListener('click', () => {
+      this.updateCareerProgress();
+      this.showScreen('select');
+    });
+
+    this.buttons.backToMenu.addEventListener('click', () => {
+      this.showScreen('menu');
+    });
+
+    this.buttons.showControls.addEventListener('click', () => {
+      this.controlsDialog.showModal();
+    });
+
+    this.buttons.closeControls.addEventListener('click', () => {
+      this.controlsDialog.close();
+    });
+
+    // Character Card Selection
+    const cards = document.querySelectorAll('.char-card');
+    cards.forEach((card) => {
+      card.addEventListener('click', () => {
+        cards.forEach((c) => c.classList.remove('active'));
+        card.classList.add('active');
+        this.selectedWrestler = card.dataset.wrestler;
+      });
+    });
+
+    // Difficulty selection clicks
+    const diffButtons = document.querySelectorAll('.diff-btn');
+    diffButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.classList.contains('locked')) {
+          this.triggerButtonShake(btn);
+          return;
+        }
+        
+        diffButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        this.selectedDifficulty = parseInt(btn.dataset.level);
+      });
+    });
+
+    // Start match
+    this.buttons.launchMatch.addEventListener('click', () => {
+      this.game.startNewMatch(this.selectedWrestler, this.selectedDifficulty);
+    });
+
+    // Rematch / Return to menu
+    this.buttons.rematch.addEventListener('click', () => {
+      this.game.startNewMatch(this.selectedWrestler, this.selectedDifficulty);
+    });
+
+    this.buttons.returnMenu.addEventListener('click', () => {
+      this.updateCareerProgress();
+      this.showScreen('menu');
+    });
+  }
+
+  triggerButtonShake(element) {
+    element.classList.add('shake-anim');
+    setTimeout(() => element.classList.remove('shake-anim'), 300);
+    
+    // Add temporary inline shake animation style dynamically if needed
+    if (!document.getElementById('shake-style')) {
+      const style = document.createElement('style');
+      style.id = 'shake-style';
+      style.innerHTML = `
+        @keyframes inline-shake {
+          0%, 100% { transform: translateX(0); }
+          25% { transform: translateX(-6px); }
+          75% { transform: translateX(6px); }
+        }
+        .shake-anim { animation: inline-shake 0.15s ease-in-out 2; }
+      `;
+      document.head.appendChild(style);
+    }
+  }
+
+  // HUD and Match Updates
+  setupMatchHUD(pName, oppName, levelText) {
+    this.hud.playerLabel.textContent = pName;
+    this.hud.oppLabel.textContent = oppName;
+    this.hud.levelText.textContent = levelText;
+    
+    this.updateScore(0);
+    this.updateCombo(0);
+    this.updateHealthBars(100, 100);
+    this.hidePinPrompt();
+    this.hideRefCountScreen();
+    this.hud.popupContainer.innerHTML = '';
+  }
+
+  updateHealthBars(pHealthPercent, oppHealthPercent) {
+    this.hud.playerHealth.style.width = `${pHealthPercent}%`;
+    this.hud.playerHealthDelay.style.width = `${pHealthPercent}%`;
+    
+    this.hud.oppHealth.style.width = `${oppHealthPercent}%`;
+    this.hud.oppHealthDelay.style.width = `${oppHealthPercent}%`;
+
+    // Visual indicators when health is low
+    if (pHealthPercent < 25) {
+      document.getElementById('damage-vignette').classList.add('active');
+    } else {
+      document.getElementById('damage-vignette').classList.remove('active');
+    }
+  }
+
+  updateScore(score) {
+    this.hud.matchScore.textContent = score.toLocaleString('en-US', { minimumIntegerDigits: 5 });
+  }
+
+  updateCombo(count) {
+    if (count >= 3) {
+      this.hud.comboBadge.classList.remove('hidden');
+      const mult = Math.min(5, Math.floor(count / 3) + 1);
+      this.hud.comboMultiplier.textContent = `x${mult}`;
+    } else {
+      this.hud.comboBadge.classList.add('hidden');
+    }
+  }
+
+  updateTimer(minutes, seconds) {
+    const minStr = minutes.toString().padStart(2, '0');
+    const secStr = seconds.toString().padStart(2, '0');
+    this.hud.timer.textContent = `${minStr}:${secStr}`;
+  }
+
+  triggerScreenFlash() {
+    const flash = document.getElementById('screen-flash');
+    flash.classList.remove('hidden');
+    flash.classList.remove('flash');
+    // Force reflow
+    void flash.offsetWidth;
+    flash.classList.add('flash');
+  }
+
+  // Floating Popups Projecting 3D to 2D
+  createPointsPopup(text, position3D, isCombo = false) {
+    const camera = this.game.camera;
+    if (!camera) return;
+
+    const vector = position3D.clone();
+    vector.project(camera);
+
+    const x = (vector.x * 0.5 + 0.5) * window.innerWidth;
+    const y = (-(vector.y * 0.5) + 0.5) * window.innerHeight;
+
+    const popup = document.createElement('div');
+    popup.className = `points-popup ${isCombo ? 'combo-popup' : ''}`;
+    popup.textContent = text;
+    popup.style.left = `${x}px`;
+    popup.style.top = `${y}px`;
+
+    this.hud.popupContainer.appendChild(popup);
+
+    // Remove element after CSS animation ends
+    setTimeout(() => {
+      popup.remove();
+    }, 1000);
+  }
+
+  // Pinning indicators
+  showPinPrompt(msg) {
+    this.hud.pinPrompt.classList.remove('hidden');
+    this.hud.pinMessage.textContent = msg;
+    this.hud.mashFill.style.width = '0%';
+  }
+
+  updateMashMeter(percent) {
+    this.hud.mashFill.style.width = `${percent}%`;
+  }
+
+  hidePinPrompt() {
+    this.hud.pinPrompt.classList.add('hidden');
+  }
+
+  showRefCountScreen() {
+    this.screens.refCount.classList.remove('hidden');
+  }
+
+  updateRefCount(count) {
+    const numEl = document.getElementById('ref-number');
+    numEl.textContent = count;
+    // Trigger animation
+    numEl.classList.remove('strike-count');
+    void numEl.offsetWidth;
+    numEl.classList.add('strike-count');
+  }
+
+  hideRefCountScreen() {
+    this.screens.refCount.classList.add('hidden');
+  }
+
+  // End game summary
+  showResultsScreen(playerWon, matchPoints, totalPoints, unlockedLevelKey = null) {
+    this.showScreen('results');
+    
+    if (playerWon) {
+      this.results.title.textContent = 'VICTORY!';
+      this.results.title.className = 'result-banner victory';
+    } else {
+      this.results.title.textContent = 'DEFEAT';
+      this.results.title.className = 'result-banner defeat';
+    }
+
+    this.results.matchPoints.textContent = `+${matchPoints.toLocaleString()}`;
+    this.results.totalPoints.textContent = totalPoints.toLocaleString();
+
+    if (unlockedLevelKey) {
+      this.results.unlockAlert.classList.remove('hidden');
+      this.results.unlockText.textContent = `Level ${unlockedLevelKey} (Medium/Hard) is now available in the difficulty selection panel.`;
+    } else {
+      this.results.unlockAlert.classList.add('hidden');
+    }
+  }
+}
