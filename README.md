@@ -11,6 +11,7 @@ SLAMFORCE 3D is a high-fidelity, 3D-style wrestling game designed for modern web
 * **Subway Surfers-style Score Popups:** Floating point counters projecting from 3D contact spots on impact, including combo multipliers.
 * **Career Level Progression:** Persisted points in `localStorage` that unlock Level 2 (Medium) and Level 3 (Hard) AI profiles.
 * **Referee Pin & Submission Cycle:** Downed pinning animations followed by a dramatic 1-2-3 referee overlay counting down the win/loss state, complete with a Spacebar kickout mash-meter.
+* **HUD Laptop Keyboard Helper:** A persistent, elegant glassmorphic keyboard dashboard built directly into the footer of the match HUD to guide users on which laptop keys execute moves in real-time.
 
 ---
 
@@ -40,7 +41,7 @@ SLAMFORCE 3D is a high-fidelity, 3D-style wrestling game designed for modern web
 3. **VIPER (Luchador class)**
    * *Bio:* Flamboyant masked Luchador in red and silver reflective fabrics.
    * *Stats:* Power: 55 | Speed: 95 | Agility: 95
-   * *Special: Move:* Hurricane Suplex
+   * *Special Move:* Hurricane Suplex
 
 ---
 
@@ -82,3 +83,11 @@ To preview the compiled production build locally:
 ```bash
 npm run preview
 ```
+
+---
+
+## 🔧 Patch Notes (v1.0.1)
+
+* **HUD Health Metrics:** Fixed health bar updates where hits and special grapples called `updateHealthBars()` without parameters, causing HUD health elements to break or hide. They now pass full wrestler states.
+* **AI Movement Sign Correction:** Fixed a bug where the AI moved backward (away from the player) during chasing and pinning states. Sign directions on X-axis velocity updates are now correctly aligned with their face-to-face coordinate orientations.
+* **AI Action Evaluations:** Corrected condition parsing `!this.opponent.state !== 'blocking'` inside the AI auto-block reaction loop.
