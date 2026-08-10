@@ -1004,3 +1004,34 @@ body, html {
   0% { opacity: 0.8; }
   100% { opacity: 0; }
 }
+
+/* In-Game Laptop Controls Helper Panel */
+.hud-controls-helper {
+  display: flex;
+  gap: 15px;
+  background: rgba(12, 14, 24, 0.7);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 8px 18px;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+  pointer-events: auto;
+  align-items: center;
+}
+
+.hud-key-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.hud-key-item span {
+  color: var(--color-text-dim);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}

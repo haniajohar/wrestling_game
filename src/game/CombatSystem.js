@@ -168,7 +168,7 @@ export class CombatSystem {
           // standard low block damage
           const blockDmg = Math.round(attacker.def.combat[`${attackType}Damage`] * 0.2);
           defender.takeDamage(blockDmg);
-          this.ui.updateHealthBars();
+          this.ui.updateHealthBars(this.player.health, this.opponent.health);
         }
         return;
       }
@@ -183,7 +183,7 @@ export class CombatSystem {
 
       const finalDmg = baseDmg * (1 + (multiplier - 1) * 0.15);
       const remainingHealth = defender.takeDamage(Math.round(finalDmg));
-      this.ui.updateHealthBars();
+      this.ui.updateHealthBars(this.player.health, this.opponent.health);
 
       // Screen flash and screen vibration on heavy hit
       if (attackType === 'kick') {
@@ -250,7 +250,7 @@ export class CombatSystem {
         // Damage opponent
         const finalDmg = attacker.def.combat.specialDamage;
         defender.takeDamage(finalDmg);
-        this.ui.updateHealthBars();
+        this.ui.updateHealthBars(this.player.health, this.opponent.health);
         
         // Flash screen
         this.ui.triggerScreenFlash();
@@ -388,7 +388,7 @@ export class CombatSystem {
 
     // AI Reaction auto-block when player starts punch/kick
     const isPlayerAttacking = this.player.state === 'striking' || this.player.state === 'kicking';
-    if (isPlayerAttacking && dist < 1.6 && !this.opponent.state !== 'blocking') {
+    if (isPlayerAttacking && dist < 1.6 && this.opponent.state !== 'blocking') {
       const blockProb = this.game.activeDifficulty === 1 ? 0.05 : (this.game.activeDifficulty === 2 ? 0.35 : 0.75);
       if (Math.random() < blockProb && !this.aiIsTargetingBlock) {
         this.aiIsTargetingBlock = true;
@@ -415,7 +415,7 @@ export class CombatSystem {
       if (dist > this.ranges.kick) {
         // Move towards player
         this.opponent.state = 'walking';
-        this.opponent.velocity.x = -this.opponent.direction * 1.8 * this.opponent.def.combat.speedMultiplier;
+        this.opponent.velocity.x = this.opponent.direction * 1.8 * this.opponent.def.combat.speedMultiplier;
       } else {
         // Close range choices
         const rand = Math.random();
@@ -497,7 +497,7 @@ export class CombatSystem {
       } else if (this.opponent.state === 'idle' || this.opponent.state === 'walking') {
         // AI walks toward downed player to pin
         this.opponent.state = 'walking';
-        this.opponent.velocity.x = -this.opponent.direction * 1.5;
+        this.opponent.velocity.x = this.opponent.direction * 1.5;
       }
     }
 
