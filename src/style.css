@@ -10,10 +10,14 @@
   --color-gold: #ffd700;
   --color-cyan: #00ffff;
   --color-red: #ff3333;
+  --color-green: #00ff00;
+  --color-purple: #8a2be2;
 
   --color-gold-glow: rgba(255, 215, 0, 0.35);
   --color-cyan-glow: rgba(0, 255, 255, 0.35);
   --color-red-glow: rgba(255, 51, 51, 0.35);
+  --color-green-glow: rgba(0, 255, 0, 0.35);
+  --color-purple-glow: rgba(138, 43, 226, 0.35);
 }
 
 * {
@@ -322,9 +326,9 @@ body, html {
   transform: translateY(-12px) scale(1.02);
 }
 
-#card-colossus.active { border-color: var(--color-gold); box-shadow: 0 0 30px var(--color-gold-glow); }
-#card-apex.active { border-color: var(--color-cyan); box-shadow: 0 0 30px var(--color-cyan-glow); }
-#card-viper.active { border-color: var(--color-red); box-shadow: 0 0 30px var(--color-red-glow); }
+#card-john_cena.active { border-color: var(--color-green); box-shadow: 0 0 30px var(--color-green-glow); }
+#card-the_rock.active { border-color: var(--color-gold); box-shadow: 0 0 30px var(--color-gold-glow); }
+#card-undertaker.active { border-color: var(--color-purple); box-shadow: 0 0 30px var(--color-purple-glow); }
 
 .card-glow {
   position: absolute;
@@ -344,17 +348,17 @@ body, html {
   background-size: cover;
 }
 
-.char-image-placeholder.titan {
+.char-image-placeholder.cena {
+  background: linear-gradient(180deg, rgba(0, 255, 0, 0.1) 0%, rgba(20, 20, 20, 0.8) 100%),
+              radial-gradient(circle at center, #00ff00 0%, #0a230a 100%);
+}
+.char-image-placeholder.rock {
   background: linear-gradient(180deg, rgba(255, 215, 0, 0.1) 0%, rgba(20, 20, 20, 0.8) 100%),
-              radial-gradient(circle at center, #ffd700 0%, #1e130c 100%);
+              radial-gradient(circle at center, #ffd700 0%, #20150a 100%);
 }
-.char-image-placeholder.cyber {
-  background: linear-gradient(180deg, rgba(0, 255, 255, 0.1) 0%, rgba(20, 20, 20, 0.8) 100%),
-              radial-gradient(circle at center, #00ffff 0%, #001f3f 100%);
-}
-.char-image-placeholder.luchador {
-  background: linear-gradient(180deg, rgba(255, 51, 51, 0.1) 0%, rgba(20, 20, 20, 0.8) 100%),
-              radial-gradient(circle at center, #ff3333 0%, #3a0007 100%);
+.char-image-placeholder.deadman {
+  background: linear-gradient(180deg, rgba(138, 43, 226, 0.1) 0%, rgba(20, 20, 20, 0.8) 100%),
+              radial-gradient(circle at center, #8a2be2 0%, #1e0a2d 100%);
 }
 
 .char-info {
@@ -411,8 +415,9 @@ body, html {
 .char-card.active .stat-bar .fill {
   background: linear-gradient(90deg, #00f0ff, #0072ff);
 }
-#card-colossus.active .stat-bar .fill { background: linear-gradient(90deg, var(--color-gold), #b8860b); }
-#card-viper.active .stat-bar .fill { background: linear-gradient(90deg, var(--color-red), #8b0000); }
+#card-john_cena.active .stat-bar .fill { background: linear-gradient(90deg, var(--color-green), #006400); }
+#card-the_rock.active .stat-bar .fill { background: linear-gradient(90deg, var(--color-gold), #b8860b); }
+#card-undertaker.active .stat-bar .fill { background: linear-gradient(90deg, var(--color-purple), #4b0082); }
 
 .special-move-tag {
   font-family: var(--font-display);

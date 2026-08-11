@@ -1,119 +1,117 @@
-// Wrestler Definitions and Configurations
+// Wrestler Definitions and Configurations - Real WWE Legends Edition
 export const WRESTLERS = {
-  colossus: {
-    id: 'colossus',
-    name: 'THE COLOSSUS',
-    shortName: 'COLOSSUS',
-    description: 'A mountain of pure titanium muscle. Delivers devastating, earth-shaking body slams.',
-    colorTheme: '#ffd700', // Gold
-    glowColor: '#ffd700',
+  john_cena: {
+    id: 'john_cena',
+    name: 'JOHN CENA',
+    shortName: 'CENA',
+    description: '16-time World Champion. Known for his legendary strength, hustle, loyalty, and respect.',
+    colorTheme: '#00ff00', // Neon green
+    glowColor: '#00ff00',
     stats: {
-      power: 95,
-      speed: 45,
-      agility: 35,
+      power: 92,
+      speed: 75,
+      agility: 70,
     },
-    specialMove: 'TECTONIC POWERBOMB',
+    specialMove: 'ATTITUDE ADJUSTMENT',
     visuals: {
-      heightScale: 1.25,
-      widthScale: 1.35,
-      skinColor: '#d6a060',
-      skinRoughness: 0.25, // Very sweaty/shiny skin
-      skinMetalness: 0.1,
-      tightsColor: '#121212',
-      bootsColor: '#ffd700',
-      armorColor: '#ffd700',
-      armorRoughness: 0.1,
-      armorMetalness: 0.95, // Golden chrome armor plating
-      hairColor: '#000000',
-      emissiveAccent: '#000000', // No glow
+      heightScale: 1.15,
+      widthScale: 1.2,
+      skinColor: '#e8c39e',
+      skinRoughness: 0.22, // Sweaty skin
+      skinMetalness: 0.05,
+      tightsColor: '#1d3557', // Denim blue shorts
+      bootsColor: '#2b2b2b', // Dark boots
+      armorColor: '#00ff00', // Green wristbands/accessories
+      armorRoughness: 0.8,
+      armorMetalness: 0.1,
+      hairColor: '#4a3728', // Brown hair
+      emissiveAccent: '#00ff00', // Green glowing cap/wristbands highlights
     },
     combat: {
-      punchDamage: 8,
-      kickDamage: 12,
-      slamDamage: 25,
-      specialDamage: 38,
-      speedMultiplier: 0.8,
-      punchCooldown: 400, // ms
-      kickCooldown: 700,
-      grappleCooldown: 1500,
+      punchDamage: 7,
+      kickDamage: 11,
+      slamDamage: 24,
+      specialDamage: 36,
+      speedMultiplier: 0.95,
+      punchCooldown: 320,
+      kickCooldown: 600,
+      grappleCooldown: 1300,
     }
   },
-  apex: {
-    id: 'apex',
-    name: 'APEX',
-    shortName: 'APEX',
-    description: 'Synthetically enhanced cyber-wrestler. Highly agile, striking with lightning neon speed.',
-    colorTheme: '#00ffff', // Cyan
-    glowColor: '#00ffff',
+  the_rock: {
+    id: 'the_rock',
+    name: 'THE ROCK',
+    shortName: 'THE ROCK',
+    description: 'The Most Electrifying Man in Sports Entertainment. Delivers high-octane rock bottoms.',
+    colorTheme: '#ffaa00', // Gold/orange
+    glowColor: '#ffaa00',
     stats: {
-      power: 70,
+      power: 88,
       speed: 85,
-      agility: 90,
+      agility: 80,
     },
-    specialMove: 'CYBERNETIC CHOKESLAM',
+    specialMove: 'ROCK BOTTOM',
     visuals: {
-      heightScale: 1.05,
-      widthScale: 0.95,
-      skinColor: '#e5c1a7',
-      skinRoughness: 0.35,
+      heightScale: 1.18,
+      widthScale: 1.15,
+      skinColor: '#af8b68', // Tanned skin
+      skinRoughness: 0.18, // Extra sweaty specular reflection
       skinMetalness: 0.05,
-      tightsColor: '#10141a',
-      bootsColor: '#1a202c',
-      armorColor: '#203040',
-      armorRoughness: 0.2,
-      armorMetalness: 0.85, // Carbon-steel cybernetic plates
-      hairColor: '#00ffff', // Neon blue glowing hair
-      emissiveAccent: '#00ffff', // Glowing circuitry cyan
-      clearcoat: 1.0, // Sleek shiny plastic/fiber finish
-      clearcoatRoughness: 0.1,
+      tightsColor: '#111111', // Black trunks
+      bootsColor: '#111111',
+      armorColor: '#ffaa00', // Gold bull emblem trim
+      armorRoughness: 0.1,
+      armorMetalness: 0.9, // Metallic gold trim
+      hairColor: '#000000', // Bald/short dark hair
+      emissiveAccent: '#000000',
     },
     combat: {
-      punchDamage: 5,
+      punchDamage: 6,
       kickDamage: 10,
-      slamDamage: 20,
-      specialDamage: 30,
-      speedMultiplier: 1.2,
-      punchCooldown: 250,
+      slamDamage: 22,
+      specialDamage: 34,
+      speedMultiplier: 1.05,
+      punchCooldown: 280,
       kickCooldown: 500,
       grappleCooldown: 1200,
     }
   },
-  viper: {
-    id: 'viper',
-    name: 'VIPER',
-    shortName: 'VIPER',
-    description: 'Flamboyant masked Luchador. Defies gravity with high-flying, acrobatic suplexes.',
-    colorTheme: '#ff3333', // Red
-    glowColor: '#ff3333',
+  undertaker: {
+    id: 'undertaker',
+    name: 'THE UNDERTAKER',
+    shortName: 'UNDERTAKER',
+    description: 'The Phenom. A mythical force of dark powers. Delivers devastating, tombstone piledrivers.',
+    colorTheme: '#8a2be2', // Purple / Deadman color
+    glowColor: '#8a2be2',
     stats: {
-      power: 55,
-      speed: 95,
-      agility: 95,
+      power: 95,
+      speed: 55,
+      agility: 60,
     },
-    specialMove: 'HURRICANE SUPLEX',
+    specialMove: 'TOMBSTONE PILEDRIVER',
     visuals: {
-      heightScale: 0.95,
-      widthScale: 0.9,
-      skinColor: '#f3c4a2',
-      skinRoughness: 0.2, // Sweaty skin
+      heightScale: 1.28, // Tallest wrestler
+      widthScale: 1.1,
+      skinColor: '#d3c3b3', // Pale skin
+      skinRoughness: 0.3,
       skinMetalness: 0.0,
-      tightsColor: '#ff3333',
-      bootsColor: '#ffffff',
-      armorColor: '#e2e8f0', // Shiny silver boots & trim
-      armorRoughness: 0.05,
-      armorMetalness: 0.9, // Metallic silver luchador trim
-      hairColor: '#a8a29e',
-      emissiveAccent: '#ff3333', // Subtle red emissive markings on mask
+      tightsColor: '#0c0c0d', // Pitch black tights
+      bootsColor: '#000000',
+      armorColor: '#8a2be2', // Purple metallic cuffs/trim
+      armorRoughness: 0.1,
+      armorMetalness: 0.85, // Purple metallic arm cuffed plates
+      hairColor: '#1a1a1a', // Long dark hair
+      emissiveAccent: '#8a2be2', // Purple eerie emissive glow
     },
     combat: {
-      punchDamage: 4,
-      kickDamage: 8,
-      slamDamage: 22,
-      specialDamage: 28,
-      speedMultiplier: 1.3,
-      punchCooldown: 200,
-      kickCooldown: 400,
-      grappleCooldown: 1000,
+      punchDamage: 8,
+      kickDamage: 12,
+      slamDamage: 26,
+      specialDamage: 40,
+      speedMultiplier: 0.85,
+      punchCooldown: 380,
+      kickCooldown: 700,
+      grappleCooldown: 1500,
     }
   }
 };

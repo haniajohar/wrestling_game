@@ -134,36 +134,26 @@ export class Fighter {
     abdomenMesh.add(chestMesh);
     this.joints.chest = chestMesh;
 
-    // Chest Accessories (Luchador details, Cyber plates, Titan armor)
-    if (this.def.id === 'colossus') {
-      const padL = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.15, 0.45), armorMat);
-      padL.position.set(0.5, 0.4, 0);
-      padL.rotation.z = -0.2;
-      chestMesh.add(padL);
+    // Chest/Abdomen Accessories
+    if (this.def.id === 'john_cena') {
+      const dogTagStrap = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.05, 10), armorMat);
+      dogTagStrap.position.set(0, 0, 0);
+      neckMesh.add(dogTagStrap);
       
-      const padR = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.15, 0.45), armorMat);
-      padR.position.set(-0.5, 0.4, 0);
-      padR.rotation.z = 0.2;
-      chestMesh.add(padR);
-
-      // Belt buckle
-      const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.25, 0.1), armorMat);
-      buckle.position.set(0, -0.2, 0.33);
-      pelvisMesh.add(buckle);
-    } else if (this.def.id === 'apex' && emissiveMat) {
-      // Glow plates on chest
-      const cyberChest = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.5, 0.05), emissiveMat);
-      cyberChest.position.set(0, 0.1, 0.43);
-      chestMesh.add(cyberChest);
-    } else if (this.def.id === 'viper') {
-      // Silver cross straps on chest
-      const strapL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.8, 0.04), armorMat);
-      strapL.position.set(0, 0, 0.4);
-      strapL.rotation.z = 0.5;
+      const dogTag = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.12, 0.02), armorMat);
+      dogTag.position.set(0, -0.15, 0.16);
+      neckMesh.add(dogTag);
+    } else if (this.def.id === 'the_rock') {
+      const emblem = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.02), armorMat);
+      emblem.position.set(0.15, 0.2, 0.35);
+      chestMesh.add(emblem);
+    } else if (this.def.id === 'undertaker') {
+      const strapL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.8, 0.08), tightsMat); // black
+      strapL.position.set(0.28, 0.05, 0.36);
       chestMesh.add(strapL);
-      const strapR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.8, 0.04), armorMat);
-      strapR.position.set(0, 0, 0.4);
-      strapR.rotation.z = -0.5;
+      
+      const strapR = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.8, 0.08), tightsMat);
+      strapR.position.set(-0.28, 0.05, 0.36);
       chestMesh.add(strapR);
     }
 
@@ -182,29 +172,38 @@ export class Fighter {
     neckMesh.add(headMesh);
     this.joints.head = headMesh;
 
-    // Head Decor (Visor, mask eyes, hair)
-    if (this.def.id === 'apex' && emissiveMat) {
-      const visor = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.12, 0.25), emissiveMat);
-      visor.position.set(0, 0.05, 0.25);
-      headMesh.add(visor);
-    } else if (this.def.id === 'viper') {
-      // Silver mask details
-      const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.05, 0.05), armorMat);
-      eyeL.position.set(0.12, 0.05, 0.26);
-      eyeL.rotation.y = 0.2;
-      eyeL.rotation.z = -0.15;
-      headMesh.add(eyeL);
+    // Head Decor (John Cena Cap, The Rock eyebrow, Undertaker long hair/hat)
+    if (this.def.id === 'john_cena') {
+      const capBrim = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.02, 0.24), armorMat);
+      capBrim.position.set(0, 0.22, -0.22); // pointing backward
+      capBrim.rotation.x = -Math.PI / 10;
+      headMesh.add(capBrim);
 
-      const eyeR = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.05, 0.05), armorMat);
-      eyeR.position.set(-0.12, 0.05, 0.26);
-      eyeR.rotation.y = -0.2;
-      eyeR.rotation.z = 0.15;
-      headMesh.add(eyeR);
-    } else if (this.def.id === 'colossus') {
-      // Mohawk/Spiky black hair
-      const hair = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.3, 0.5), hairMat);
-      hair.position.set(0, 0.25, -0.05);
-      headMesh.add(hair);
+      const capDome = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.12, 12), armorMat);
+      capDome.position.set(0, 0.26, -0.05);
+      capDome.rotation.x = Math.PI / 10;
+      headMesh.add(capDome);
+    } else if (this.def.id === 'the_rock') {
+      const brow = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.04, 0.02), hairMat);
+      brow.position.set(0.08, 0.12, 0.26);
+      brow.rotation.z = 0.15; // cocked eyebrow
+      headMesh.add(brow);
+    } else if (this.def.id === 'undertaker') {
+      const hairL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.7, 0.22), hairMat);
+      hairL.position.set(0.26, -0.25, 0.05);
+      headMesh.add(hairL);
+
+      const hairR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.7, 0.22), hairMat);
+      hairR.position.set(-0.26, -0.25, 0.05);
+      headMesh.add(hairR);
+
+      const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.02, 16), tightsMat); // black
+      brim.position.set(0, 0.32, 0);
+      headMesh.add(brim);
+
+      const hatCrown = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.3, 0.25, 12), tightsMat);
+      hatCrown.position.set(0, 0.44, 0);
+      headMesh.add(hatCrown);
     }
 
     // ARMS & SHOULDERS (Hierarchical)
@@ -248,10 +247,27 @@ export class Fighter {
       handMesh.castShadow = true;
       handGroup.add(handMesh);
 
-      // Wristband
-      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.12, 10), bootsMat);
+      // Wrestler-specific wristbands/elbow pads/tattoos
+      let wristBandMat = bootsMat; 
+      if (this.def.id === 'john_cena') wristBandMat = armorMat; // Green Cena bands
+      else if (this.def.id === 'undertaker' && emissiveMat) wristBandMat = emissiveMat; // Purple glowing bands
+
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.15, 10), wristBandMat);
       band.position.y = 0.05;
       handGroup.add(band);
+
+      // Add elbow pads for The Rock
+      if (this.def.id === 'the_rock') {
+        const elbowPad = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.24, 12), bootsMat); 
+        elbowJoint.add(elbowPad);
+      }
+      
+      // Add tribal shoulder tattoo for The Rock
+      if (this.def.id === 'the_rock' && !isLeft) {
+        const tattoo = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.22, 12), bootsMat);
+        tattoo.position.set(0, -0.06, 0);
+        shoulderJoint.add(tattoo);
+      }
 
       return { shoulderJoint, elbowJoint, handGroup };
     };
