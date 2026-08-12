@@ -348,17 +348,23 @@ body, html {
   background-size: cover;
 }
 
-.char-image-placeholder.cena {
-  background: linear-gradient(180deg, rgba(0, 255, 0, 0.1) 0%, rgba(20, 20, 20, 0.8) 100%),
-              radial-gradient(circle at center, #00ff00 0%, #0a230a 100%);
+.char-image-placeholder.tyson {
+  background-image: linear-gradient(180deg, rgba(20, 20, 20, 0.1) 0%, rgba(20, 20, 20, 0.95) 100%),
+                    url('/tyson_face.jpg');
+  background-size: cover;
+  background-position: center;
 }
-.char-image-placeholder.rock {
-  background: linear-gradient(180deg, rgba(255, 215, 0, 0.1) 0%, rgba(20, 20, 20, 0.8) 100%),
-              radial-gradient(circle at center, #ffd700 0%, #20150a 100%);
+.char-image-placeholder.ali {
+  background-image: linear-gradient(180deg, rgba(20, 20, 20, 0.1) 0%, rgba(20, 20, 20, 0.95) 100%),
+                    url('/ali_face.jpg');
+  background-size: cover;
+  background-position: center;
 }
-.char-image-placeholder.deadman {
-  background: linear-gradient(180deg, rgba(138, 43, 226, 0.1) 0%, rgba(20, 20, 20, 0.8) 100%),
-              radial-gradient(circle at center, #8a2be2 0%, #1e0a2d 100%);
+.char-image-placeholder.rocky {
+  background-image: linear-gradient(180deg, rgba(20, 20, 20, 0.1) 0%, rgba(20, 20, 20, 0.95) 100%),
+                    url('/rocky_face.jpg');
+  background-size: cover;
+  background-position: center;
 }
 
 .char-info {

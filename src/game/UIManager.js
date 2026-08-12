@@ -56,7 +56,7 @@ export class UIManager {
     };
 
     // Selection properties
-    this.selectedWrestler = 'john_cena';
+    this.selectedWrestler = 'mike_tyson';
     this.selectedDifficulty = 1;
 
     this.setupEventListeners();
