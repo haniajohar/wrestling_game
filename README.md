@@ -1,4 +1,4 @@
-# SLAMFORCE 3D 🥊 (Legendary Boxers Edition)
+# SLAMFORCE 3D 🥊 (Legendary Boxers & Enhanced UI/UX Edition)
 
 SLAMFORCE 3D is a high-fidelity, 3D-style combat game designed for modern web browsers. Leveraging **Three.js** for WebGL physics and rendering, and **GSAP** for skeletal joint animation and cinematic viewport motions, it mimics the high-end look and feel of games rendered in Unreal Engine or Blender.
 
@@ -6,14 +6,16 @@ SLAMFORCE 3D is a high-fidelity, 3D-style combat game designed for modern web br
 
 * **3D Humanoid Rigging & Animations:** Procedural joints controller playing fluid walk-cycles, punch combos, heavy swing blows, and submissions.
 * **Photo-Realistic Face Textures:** Direct faces of legendary boxers (Mike Tyson, Muhammad Ali, Rocky Balboa) generated via high-end AI texture mapping, copied into the public assets, and loaded dynamically onto the 3D head meshes using Three.js `TextureLoader`.
+* **Procedural Sound FX (Web Audio API):** Real-time synthesized audio effects generated directly in the browser. Features punch thuds, heavy dropkick impacts, defensive block clangs, counter electric hums, referee counting beeps, and matching gong bells with zero external audio assets.
+* **Dynamic Keyboard Dashboard:** In-game controls keyboard at the bottom of the HUD that physically presses down, lights up in cyan, and glows dynamically in real-time as you press the keys on your laptop keyboard.
+* **Smooth Card Stats Animations:** Selecting boxer cards triggers dynamic CSS stats bar expansion transitions (Power, Speed, Agility) moving from 0% with custom cubic-bezier elasticity.
+* **Impact Damage Vignette:** Brief red screen vignette pulses dynamically upon taking hits from the opponent, intensifying the combat feedback loop.
 * **Realistic PBR Visuals:** Real-time Physically Based Rendering (PBR) sweat shaders on skin, glossy boxing boots, and realistic leather gloves.
 * **Visual Boxer Highlights:** Enlarged round glove meshes, custom boxing trunks (plain black trunks for Tyson, black-striped white trunks for Ali, and red/white striped patriotic trunks for Rocky Balboa), and wrist tape wraps.
 * **Volumetric & Atmospheric Lighting:** Smoky, dark arena with overhead spot beams, colored stage glows, and dynamic crowd camera flashes.
 * **Cinematic Camera System:** Action-tracking viewport that zooms in, slows down time (0.15x timescale), and shakes the screen on heavy punch/grapple impacts.
 * **Subway Surfers-style Score Popups:** Floating point counters projecting from 3D contact spots on impact, including combo multipliers.
 * **Career Level Progression:** Persisted points in `localStorage` that unlock Level 2 (Medium) and Level 3 (Hard) AI profiles.
-* **Referee Pin & Submission Cycle:** Downed pinning animations followed by a dramatic 1-2-3 referee overlay counting down the win/loss state, complete with a Spacebar kickout mash-meter.
-* **HUD Laptop Keyboard Helper:** A persistent, elegant glassmorphic keyboard dashboard built directly into the footer of the match HUD to guide users on which laptop keys execute moves in real-time.
 
 ---
 

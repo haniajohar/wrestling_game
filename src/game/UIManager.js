@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { soundManagerInstance } from './SoundManager.js';
 
 export class UIManager {
   constructor(gameManager) {
@@ -32,7 +33,8 @@ export class UIManager {
       pinPrompt: document.getElementById('pin-prompt'),
       pinMessage: document.getElementById('pin-message'),
       mashFill: document.getElementById('mash-fill'),
-      popupContainer: document.getElementById('points-popup-container')
+      popupContainer: document.getElementById('points-popup-container'),
+      controlsHelper: document.querySelector('.hud-controls-helper')
     };
 
     // Results Screen Elements
@@ -95,19 +97,23 @@ export class UIManager {
   setupEventListeners() {
     // Menu navigation
     this.buttons.enterRing.addEventListener('click', () => {
+      soundManagerInstance.playClick(330, 0.1);
       this.updateCareerProgress();
       this.showScreen('select');
     });
 
     this.buttons.backToMenu.addEventListener('click', () => {
+      soundManagerInstance.playClick(220, 0.1);
       this.showScreen('menu');
     });
 
     this.buttons.showControls.addEventListener('click', () => {
+      soundManagerInstance.playClick(294, 0.1);
       this.controlsDialog.showModal();
     });
 
     this.buttons.closeControls.addEventListener('click', () => {
+      soundManagerInstance.playClick(220, 0.1);
       this.controlsDialog.close();
     });
 
@@ -115,9 +121,21 @@ export class UIManager {
     const cards = document.querySelectorAll('.char-card');
     cards.forEach((card) => {
       card.addEventListener('click', () => {
+        soundManagerInstance.playClick(440, 0.08);
         cards.forEach((c) => c.classList.remove('active'));
         card.classList.add('active');
         this.selectedWrestler = card.dataset.wrestler;
+
+        // Visual UX Upgrade: Animate stat bar fills
+        const fills = card.querySelectorAll('.stat-bar .fill');
+        fills.forEach((fill) => {
+          const targetWidth = fill.style.width || '0%';
+          fill.style.transition = 'none';
+          fill.style.width = '0%';
+          void fill.offsetWidth; // trigger reflow
+          fill.style.transition = 'width 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+          fill.style.width = targetWidth;
+        });
       });
     });
 
@@ -126,10 +144,12 @@ export class UIManager {
     diffButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
         if (btn.classList.contains('locked')) {
+          soundManagerInstance.playClick(150, 0.15); // buzzer click
           this.triggerButtonShake(btn);
           return;
         }
         
+        soundManagerInstance.playClick(349, 0.08);
         diffButtons.forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         this.selectedDifficulty = parseInt(btn.dataset.level);
@@ -138,15 +158,18 @@ export class UIManager {
 
     // Start match
     this.buttons.launchMatch.addEventListener('click', () => {
+      soundManagerInstance.playClick(587, 0.12);
       this.game.startNewMatch(this.selectedWrestler, this.selectedDifficulty);
     });
 
     // Rematch / Return to menu
     this.buttons.rematch.addEventListener('click', () => {
+      soundManagerInstance.playClick(587, 0.12);
       this.game.startNewMatch(this.selectedWrestler, this.selectedDifficulty);
     });
 
     this.buttons.returnMenu.addEventListener('click', () => {
+      soundManagerInstance.playClick(220, 0.1);
       this.updateCareerProgress();
       this.showScreen('menu');
     });
@@ -184,9 +207,24 @@ export class UIManager {
     this.hidePinPrompt();
     this.hideRefCountScreen();
     this.hud.popupContainer.innerHTML = '';
+    
+    // Play match start bell
+    setTimeout(() => {
+      soundManagerInstance.playBell();
+    }, 400);
   }
 
   updateHealthBars(pHealthPercent, oppHealthPercent) {
+    // If player health drops, trigger a brief pulse on damage-vignette
+    const prevWidth = parseFloat(this.hud.playerHealth.style.width) || 100;
+    if (pHealthPercent < prevWidth) {
+      const dv = document.getElementById('damage-vignette');
+      if (dv) {
+        dv.classList.add('pulse');
+        setTimeout(() => dv.classList.remove('pulse'), 400);
+      }
+    }
+
     this.hud.playerHealth.style.width = `${pHealthPercent}%`;
     this.hud.playerHealthDelay.style.width = `${pHealthPercent}%`;
     
@@ -291,6 +329,10 @@ export class UIManager {
   showResultsScreen(playerWon, matchPoints, totalPoints, unlockedLevelKey = null) {
     this.showScreen('results');
     
+    // Play bell to signal match end
+    soundManagerInstance.playBell();
+    setTimeout(() => soundManagerInstance.playBell(), 300);
+
     if (playerWon) {
       this.results.title.textContent = 'VICTORY!';
       this.results.title.className = 'result-banner victory';
@@ -308,5 +350,24 @@ export class UIManager {
     } else {
       this.results.unlockAlert.classList.add('hidden');
     }
+  }
+
+  // Visual feedback: Highlight active keys in the HUD keyboard helper
+  setKeyActive(keyChar, isActive) {
+    if (!this.hud.controlsHelper) return;
+    const kbds = this.hud.controlsHelper.querySelectorAll('kbd');
+    kbds.forEach((kbd) => {
+      let checkText = kbd.textContent.trim().toLowerCase();
+      let matchChar = keyChar.toLowerCase();
+      if (matchChar === ' ') matchChar = 'space';
+      
+      if (checkText === matchChar) {
+        if (isActive) {
+          kbd.classList.add('key-active');
+        } else {
+          kbd.classList.remove('key-active');
+        }
+      }
+    });
   }
 }

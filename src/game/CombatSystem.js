@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { soundManagerInstance } from './SoundManager.js';
 
 export class CombatSystem {
   constructor(player, opponent, cameraSystem, uiManager, gameManager) {
@@ -62,6 +63,9 @@ export class CombatSystem {
       if (key === 'i') this.handlePlayerBlock(true);
       if (key === 'l') this.handlePlayerGrapple();
       if (key === ' ') this.handleSpacePress();
+      
+      // Visual keyboard feedback
+      this.ui.setKeyActive(e.key, true);
     });
 
     window.addEventListener('keyup', (e) => {
@@ -70,6 +74,9 @@ export class CombatSystem {
       if (key === 'd') this.keys.d = false;
       if (key === 'i') this.handlePlayerBlock(false);
       if (key === ' ') this.keys.space = false;
+      
+      // Visual keyboard feedback
+      this.ui.setKeyActive(e.key, false);
     });
   }
 
@@ -157,19 +164,20 @@ export class CombatSystem {
         attacker.comboCount = 0;
         this.ui.updateCombo(0);
         
-        // Block reaction visual (slight spark)
-        this.spawnPointPopup("BLOCKED!", defender.position.clone().add(new THREE.Vector3(0, 1.2, 0)), false);
-        
-        // Counter check: if player blocks AI within a small window
-        if (attacker === this.opponent && this.keys.i && (Date.now() - this.playerLastAttackTime < 250)) {
-          // Trigger Counter!
-          this.triggerCounter(defender, attacker);
-        } else {
-          // standard low block damage
-          const blockDmg = Math.round(attacker.def.combat[`${attackType}Damage`] * 0.2);
-          defender.takeDamage(blockDmg);
-          this.ui.updateHealthBars(this.player.health, this.opponent.health);
-        }
+          // Block reaction visual (slight spark)
+          this.spawnPointPopup("BLOCKED!", defender.position.clone().add(new THREE.Vector3(0, 1.2, 0)), false);
+          soundManagerInstance.playBlock();
+          
+          // Counter check: if player blocks AI within a small window
+          if (attacker === this.opponent && this.keys.i && (Date.now() - this.playerLastAttackTime < 250)) {
+            // Trigger Counter!
+            this.triggerCounter(defender, attacker);
+          } else {
+            // standard low block damage
+            const blockDmg = Math.round(attacker.def.combat[`${attackType}Damage`] * 0.2);
+            defender.takeDamage(blockDmg);
+            this.ui.updateHealthBars(this.player.health, this.opponent.health);
+          }
         return;
       }
 
@@ -184,6 +192,13 @@ export class CombatSystem {
       const finalDmg = baseDmg * (1 + (multiplier - 1) * 0.15);
       const remainingHealth = defender.takeDamage(Math.round(finalDmg));
       this.ui.updateHealthBars(this.player.health, this.opponent.health);
+
+      // Sound play
+      if (attackType === 'punch') {
+        soundManagerInstance.playPunch();
+      } else {
+        soundManagerInstance.playKick();
+      }
 
       // Screen flash and screen vibration on heavy hit
       if (attackType === 'kick') {
@@ -254,6 +269,7 @@ export class CombatSystem {
         
         // Flash screen
         this.ui.triggerScreenFlash();
+        soundManagerInstance.playSlam();
         
         // Award points
         if (attacker.isPlayer) {
@@ -278,6 +294,7 @@ export class CombatSystem {
     this.game.awardMatchPoints(300);
     
     // Sound/shake effects
+    soundManagerInstance.playCounter();
     this.camera.shake(0.2);
   }
 
@@ -335,6 +352,7 @@ export class CombatSystem {
     if (this.pinTimer >= (this.pinCount + 1) * refInterval) {
       this.pinCount++;
       this.ui.updateRefCount(this.pinCount);
+      soundManagerInstance.playCountBeep(this.pinCount);
       this.camera.shake(0.08); // small slam on floor count
 
       if (this.pinCount >= 3) {
