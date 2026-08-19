@@ -317,35 +317,50 @@ export class Fighter {
   }
 
   resetJoints() {
-    // Default Fighting Stance angles
-    const sideFactor = 1; // standard orientations
+    const side = this.direction; // 1 facing right, -1 facing left
     
-    // Reset rotations
-    this.joints.pelvis.rotation.set(0, 0, 0);
+    // Twist pelvis and chest slightly to present a shoulder-forward target
+    this.joints.pelvis.rotation.set(0, -side * 0.35, 0);
     this.joints.abdomen.rotation.set(0, 0, 0);
-    this.joints.chest.rotation.set(0.08, 0, 0); // slightly hunched forward
+    this.joints.chest.rotation.set(0.15, -side * 0.15, 0); // lean forward
     this.joints.neck.rotation.set(0, 0, 0);
-    this.joints.head.rotation.set(-0.05, 0, 0);
     
-    // Arms slightly raised in blocking/guard pose
-    this.joints.leftShoulder.rotation.set(0.3, 0, 0.4);
-    this.joints.leftElbow.rotation.set(-1.2, 0, 0);
-    this.joints.leftHand.rotation.set(0, 0, 0);
+    // Look forward at opponent, chin tucked
+    this.joints.head.rotation.set(-0.06, side * 0.35, 0);
+    
+    // Guard Hands (Lead hand is forward, Rear hand tucked guarding chin)
+    const isLeadLeft = (side === 1); 
+    if (isLeadLeft) {
+      // Left arm lead (orthodox)
+      this.joints.leftShoulder.rotation.set(0.9, 0.2, 0.2);
+      this.joints.leftElbow.rotation.set(-1.1, 0.2, 0);
+      this.joints.leftHand.rotation.set(0, 0, 0);
+      
+      // Right arm rear guard chin
+      this.joints.rightShoulder.rotation.set(0.7, -0.3, -0.15);
+      this.joints.rightElbow.rotation.set(-1.8, 0, 0);
+      this.joints.rightHand.rotation.set(0, 0, 0);
+    } else {
+      // Right arm lead (southpaw)
+      this.joints.rightShoulder.rotation.set(0.9, -0.2, -0.2);
+      this.joints.rightElbow.rotation.set(-1.1, -0.2, 0);
+      this.joints.rightHand.rotation.set(0, 0, 0);
+      
+      // Left arm rear guard chin
+      this.joints.leftShoulder.rotation.set(0.7, 0.3, 0.15);
+      this.joints.leftElbow.rotation.set(-1.8, 0, 0);
+      this.joints.leftHand.rotation.set(0, 0, 0);
+    }
 
-    this.joints.rightShoulder.rotation.set(0.3, 0, -0.4);
-    this.joints.rightElbow.rotation.set(-1.2, 0, 0);
-    this.joints.rightHand.rotation.set(0, 0, 0);
-
-    // Legs standing, feet flat
-    this.joints.leftHip.rotation.set(-0.1, 0, 0.05);
-    this.joints.leftKnee.rotation.set(0.2, 0, 0);
+    // Legs bent slightly in athletic stance
+    this.joints.leftHip.rotation.set(-0.15, 0, 0.05);
+    this.joints.leftKnee.rotation.set(0.25, 0, 0);
     this.joints.leftFoot.rotation.set(-0.1, 0, 0);
 
-    this.joints.rightHip.rotation.set(-0.1, 0, -0.05);
-    this.joints.rightKnee.rotation.set(0.2, 0, 0);
+    this.joints.rightHip.rotation.set(-0.15, 0, -0.05);
+    this.joints.rightKnee.rotation.set(0.25, 0, 0);
     this.joints.rightFoot.rotation.set(-0.1, 0, 0);
 
-    // Look in combat direction
     this.modelGroup.rotation.y = this.direction * (Math.PI / 2);
   }
 
@@ -384,26 +399,48 @@ export class Fighter {
     
     // Procedural Idle/Walk animation bobbing (if not playing actions)
     if (this.state === 'idle') {
-      const time = Date.now() * 0.003 * this.def.combat.speedMultiplier;
-      this.joints.pelvis.position.y = 1.35 + Math.sin(time) * 0.02;
-      this.joints.leftShoulder.rotation.z = 0.4 + Math.sin(time * 0.5) * 0.05;
-      this.joints.rightShoulder.rotation.z = -0.4 - Math.sin(time * 0.5) * 0.05;
-      this.joints.chest.rotation.x = 0.08 + Math.sin(time) * 0.015;
+      const speed = this.def.combat.speedMultiplier;
+      const time = Date.now() * 0.005 * speed;
+      
+      // Boxer rhythmic bounce
+      this.joints.pelvis.position.y = 1.35 + Math.sin(time * 2) * 0.03;
+      this.joints.pelvis.position.x = Math.sin(time) * 0.04; // slight sway
+      
+      // Head and chest bob and weave
+      this.joints.chest.rotation.z = Math.sin(time) * 0.06; // sway side
+      this.joints.chest.rotation.x = 0.15 + Math.abs(Math.sin(time * 2)) * 0.04; // deep head bob
+      
+      // Hands bounce slightly guarding
+      const side = this.direction;
+      if (side === 1) {
+        this.joints.leftShoulder.rotation.x = 0.9 + Math.sin(time * 2) * 0.05;
+        this.joints.rightShoulder.rotation.x = 0.7 + Math.cos(time * 2) * 0.04;
+      } else {
+        this.joints.rightShoulder.rotation.x = 0.9 + Math.sin(time * 2) * 0.05;
+        this.joints.leftShoulder.rotation.x = 0.7 + Math.cos(time * 2) * 0.04;
+      }
     } else if (this.state === 'walking') {
-      const time = Date.now() * 0.01 * this.def.combat.speedMultiplier;
-      this.joints.pelvis.position.y = 1.35 + Math.abs(Math.sin(time * 2)) * 0.04;
+      const speed = this.def.combat.speedMultiplier;
+      const time = Date.now() * 0.012 * speed;
       
-      // Swing hips
-      this.joints.leftHip.rotation.x = -0.1 + Math.sin(time) * 0.45;
-      this.joints.rightHip.rotation.x = -0.1 - Math.sin(time) * 0.45;
+      // Boxer step-shuffle
+      this.joints.pelvis.position.y = 1.35 + Math.abs(Math.sin(time * 2)) * 0.03;
+      this.joints.pelvis.position.x = Math.sin(time) * 0.05;
       
-      // Knee bend relative to thigh
-      this.joints.leftKnee.rotation.x = 0.2 + (Math.sin(time + Math.PI/2) > 0 ? Math.sin(time + Math.PI/2) * 0.4 : 0);
-      this.joints.rightKnee.rotation.x = 0.2 + (Math.sin(time - Math.PI/2) > 0 ? Math.sin(time - Math.PI/2) * 0.4 : 0);
+      this.joints.leftHip.rotation.x = -0.15 + Math.sin(time) * 0.35;
+      this.joints.rightHip.rotation.x = -0.15 - Math.sin(time) * 0.35;
+      this.joints.leftKnee.rotation.x = 0.25 + Math.abs(Math.sin(time)) * 0.25;
+      this.joints.rightKnee.rotation.x = 0.25 + Math.abs(Math.cos(time)) * 0.25;
       
-      // Swing arms
-      this.joints.leftShoulder.rotation.x = 0.3 - Math.sin(time) * 0.3;
-      this.joints.rightShoulder.rotation.x = 0.3 + Math.sin(time) * 0.3;
+      // Hands stay UP in guard while walking
+      const side = this.direction;
+      if (side === 1) {
+        this.joints.leftShoulder.rotation.set(0.9 + Math.sin(time * 2) * 0.08, 0.2, 0.2);
+        this.joints.rightShoulder.rotation.set(0.7 + Math.cos(time * 2) * 0.06, -0.3, -0.15);
+      } else {
+        this.joints.rightShoulder.rotation.set(0.9 + Math.sin(time * 2) * 0.08, -0.2, -0.2);
+        this.joints.leftShoulder.rotation.set(0.7 + Math.cos(time * 2) * 0.06, 0.3, 0.15);
+      }
     }
   }
 
@@ -412,8 +449,10 @@ export class Fighter {
     if (this.state !== 'idle' && this.state !== 'walking') return;
     this.state = 'striking';
     
-    // Quick punch animation using GSAP
-    const t = 0.15 / this.def.combat.speedMultiplier;
+    const side = this.direction;
+    const isOrthodox = (side === 1);
+    const t = 0.12 / this.def.combat.speedMultiplier;
+    
     const tl = gsap.timeline({
       onComplete: () => {
         this.state = 'idle';
@@ -421,36 +460,39 @@ export class Fighter {
       }
     });
 
-    // Twist body
-    tl.to(this.joints.abdomen.rotation, { y: -this.direction * 0.4, duration: t }, 0);
-    tl.to(this.joints.chest.rotation, { x: 0.15, y: -this.direction * 0.2, duration: t }, 0);
+    // Torso rotations on straight punch
+    tl.to(this.joints.pelvis.rotation, { y: -side * 0.1, duration: t }, 0);
+    tl.to(this.joints.chest.rotation, { y: side * 0.2, duration: t }, 0);
     
-    // Punching arm extends (Right arm punches)
-    const armShoulder = this.isPlayer ? this.joints.rightShoulder : this.joints.leftShoulder;
-    const armElbow = this.isPlayer ? this.joints.rightElbow : this.joints.leftElbow;
+    // Lead arm extends out straight (Jab!)
+    const leadShoulder = isOrthodox ? this.joints.leftShoulder : this.joints.rightShoulder;
+    const leadElbow = isOrthodox ? this.joints.leftElbow : this.joints.rightElbow;
+    const leadYRot = isOrthodox ? 0.6 : -0.6;
     
-    tl.to(armShoulder.rotation, { x: 1.4, z: -this.direction * 0.1, duration: t }, 0);
-    tl.to(armElbow.rotation, { x: -0.1, duration: t }, 0);
+    tl.to(leadShoulder.rotation, { x: 1.25, y: leadYRot, z: 0.1, duration: t }, 0);
+    tl.to(leadElbow.rotation, { x: -0.15, duration: t }, 0);
     
-    // Opposite arm guards
-    const guardShoulder = this.isPlayer ? this.joints.leftShoulder : this.joints.rightShoulder;
-    tl.to(guardShoulder.rotation, { x: 0.5, z: this.direction * 0.5, duration: t }, 0);
+    // Rear hand guards cheeks tightly
+    const rearShoulder = isOrthodox ? this.joints.rightShoulder : this.joints.leftShoulder;
+    const rearElbow = isOrthodox ? this.joints.rightElbow : this.joints.leftElbow;
+    tl.to(rearShoulder.rotation, { x: 0.8, y: -side * 0.4, z: -side * 0.1, duration: t }, 0);
+    tl.to(rearElbow.rotation, { x: -1.9, duration: t }, 0);
 
-    // Call contact function midway
     tl.call(() => { if (onContact) onContact(); }, null, t * 0.8);
-    
-    // Return to stance
-    tl.to(this.joints.abdomen.rotation, { y: 0, duration: t }, t);
-    tl.to(this.joints.chest.rotation, { x: 0.08, y: 0, duration: t }, t);
-    tl.to(armShoulder.rotation, { x: 0.3, z: -this.direction * 0.4, duration: t }, t);
-    tl.to(armElbow.rotation, { x: -1.2, duration: t }, t);
+
+    // Retract
+    tl.to(leadShoulder.rotation, { x: 0.9, y: isOrthodox ? 0.2 : -0.2, duration: t }, t);
+    tl.to(leadElbow.rotation, { x: -1.1, duration: t }, t);
   }
 
   playDropkick(onContact) {
     if (this.state !== 'idle' && this.state !== 'walking') return;
-    this.state = 'kicking';
+    this.state = 'kicking'; // keep state key to map heavy strike
     
-    const t = 0.25 / this.def.combat.speedMultiplier;
+    const side = this.direction;
+    const isOrthodox = (side === 1);
+    const t = 0.18 / this.def.combat.speedMultiplier;
+    
     const tl = gsap.timeline({
       onComplete: () => {
         this.state = 'idle';
@@ -458,35 +500,31 @@ export class Fighter {
       }
     });
 
-    // Jump up
-    tl.to(this.position, { y: 0.6, duration: t, ease: "power1.out" }, 0);
+    // Pivot hips and chest deeply forward (torso weight transfer)
+    tl.to(this.joints.pelvis.rotation, { y: side * 0.5, duration: t }, 0);
+    tl.to(this.joints.chest.rotation, { y: side * 0.4, x: 0.2, duration: t }, 0);
     
-    // Lean torso back
-    tl.to(this.joints.pelvis.rotation, { z: -this.direction * 0.5, duration: t }, 0);
-    tl.to(this.joints.chest.rotation, { x: -0.2, duration: t }, 0);
+    // Rear arm drives straight out (Right hand Cross punch)
+    const rearShoulder = isOrthodox ? this.joints.rightShoulder : this.joints.leftShoulder;
+    const rearElbow = isOrthodox ? this.joints.rightElbow : this.joints.leftElbow;
+    const rearYRot = isOrthodox ? -0.5 : 0.5;
     
-    // Extend legs (Right leg kicks)
-    const kickLeg = this.isPlayer ? this.joints.rightHip : this.joints.leftHip;
-    const kickKnee = this.isPlayer ? this.joints.rightKnee : this.joints.leftKnee;
+    tl.to(rearShoulder.rotation, { x: 1.35, y: rearYRot, z: 0.2, duration: t }, 0);
+    tl.to(rearElbow.rotation, { x: -0.1, duration: t }, 0);
     
-    tl.to(kickLeg.rotation, { x: 1.2, duration: t }, 0);
-    tl.to(kickKnee.rotation, { x: 0, duration: t }, 0);
-    
-    // Other leg folds slightly
-    const folLeg = this.isPlayer ? this.joints.leftHip : this.joints.rightHip;
-    const folKnee = this.isPlayer ? this.joints.leftKnee : this.joints.rightKnee;
-    tl.to(folLeg.rotation, { x: 0.5, duration: t }, 0);
-    tl.to(folKnee.rotation, { x: 1.0, duration: t }, 0);
+    // Lead arm drops slightly to brace and cover chest/ribs
+    const leadShoulder = isOrthodox ? this.joints.leftShoulder : this.joints.rightShoulder;
+    const leadElbow = isOrthodox ? this.joints.leftElbow : this.joints.rightElbow;
+    tl.to(leadShoulder.rotation, { x: 0.6, y: side * 0.4, duration: t }, 0);
+    tl.to(leadElbow.rotation, { x: -1.7, duration: t }, 0);
 
-    tl.call(() => { if (onContact) onContact(); }, null, t * 0.8);
+    tl.call(() => { if (onContact) onContact(); }, null, t * 0.82);
 
-    // Retract and Fall back
-    tl.to(this.position, { y: 0, duration: t, ease: "power1.in" }, t);
-    tl.to(this.joints.pelvis.rotation, { z: 0, duration: t }, t);
-    tl.to(kickLeg.rotation, { x: -0.1, duration: t }, t);
-    tl.to(kickKnee.rotation, { x: 0.2, duration: t }, t);
-    tl.to(folLeg.rotation, { x: -0.1, duration: t }, t);
-    tl.to(folKnee.rotation, { x: 0.2, duration: t }, t);
+    // Retract
+    tl.to(this.joints.pelvis.rotation, { y: -side * 0.35, duration: t }, t);
+    tl.to(this.joints.chest.rotation, { y: -side * 0.15, x: 0.15, duration: t }, t);
+    tl.to(rearShoulder.rotation, { x: 0.7, y: isOrthodox ? -0.3 : 0.3, duration: t }, t);
+    tl.to(rearElbow.rotation, { x: -1.8, duration: t }, t);
   }
 
   playBlock(active) {
@@ -533,7 +571,7 @@ export class Fighter {
     }, null, t * 0.9);
   }
 
-  // Slam Animation (Performs lifting/slamming of target)
+  // Uppercut Slam Animation (Replaces body slam with a launching uppercut)
   playSlammer(targetFighter, moveName, onImpact) {
     this.state = 'slamming';
     targetFighter.state = 'slammed';
@@ -542,7 +580,7 @@ export class Fighter {
     this.isInvulnerable = true;
     targetFighter.isInvulnerable = true;
 
-    const t = 0.5; // Lift duration
+    const t = 0.45; // Charge/uppercut lift duration
     const slamTimeline = gsap.timeline({
       onComplete: () => {
         this.state = 'idle';
@@ -553,71 +591,69 @@ export class Fighter {
       }
     });
 
-    // 1. Position them together
+    // 1. Position them close
+    const side = this.direction;
     const midX = (this.position.x + targetFighter.position.x) / 2;
-    slamTimeline.to(this.position, { x: midX, duration: 0.1 }, 0);
-    // Opponent stands in front
-    slamTimeline.to(targetFighter.position, { x: midX + this.direction * 0.5, y: 0, duration: 0.1 }, 0);
-    slamTimeline.to(targetFighter.modelGroup.rotation, { y: -this.direction * (Math.PI / 2), duration: 0.1 }, 0);
+    slamTimeline.to(this.position, { x: midX - side * 0.1, duration: 0.1 }, 0);
+    slamTimeline.to(targetFighter.position, { x: midX + side * 0.4, y: 0, duration: 0.1 }, 0);
+    slamTimeline.to(targetFighter.modelGroup.rotation, { y: -side * (Math.PI / 2), duration: 0.1 }, 0);
 
-    // 2. LIFT PHASE (Attacker lifts defender above head)
-    // Attacker squats and lifts
-    slamTimeline.to(this.joints.leftHip.rotation, { x: 0.4, duration: 0.2 }, 0.1);
-    slamTimeline.to(this.joints.rightHip.rotation, { x: 0.4, duration: 0.2 }, 0.1);
-    slamTimeline.to(this.position, { y: -0.15, duration: 0.2 }, 0.1); // squat down
+    // 2. WIND UP (Attacker ducks low, charging the rear punch)
+    slamTimeline.to(this.joints.leftHip.rotation, { x: 0.5, duration: 0.15 }, 0.1);
+    slamTimeline.to(this.joints.rightHip.rotation, { x: 0.5, duration: 0.15 }, 0.1);
+    slamTimeline.to(this.position, { y: -0.22, duration: 0.15 }, 0.1); // deep duck
+    
+    const isOrthodox = (side === 1);
+    const rearShoulder = isOrthodox ? this.joints.rightShoulder : this.joints.leftShoulder;
+    const rearElbow = isOrthodox ? this.joints.rightElbow : this.joints.leftElbow;
+    slamTimeline.to(rearShoulder.rotation, { x: 0.2, y: isOrthodox ? -0.2 : 0.2, z: 0, duration: 0.15 }, 0.1);
+    slamTimeline.to(rearElbow.rotation, { x: -2.0, duration: 0.15 }, 0.1);
 
-    // Arms up to lift
-    slamTimeline.to(this.joints.leftShoulder.rotation, { x: 1.8, y: 0.1, duration: t }, 0.3);
-    slamTimeline.to(this.joints.rightShoulder.rotation, { x: 1.8, y: -0.1, duration: t }, 0.3);
-    slamTimeline.to(this.joints.leftElbow.rotation, { x: -0.1, duration: t }, 0.3);
-    slamTimeline.to(this.joints.rightElbow.rotation, { x: -0.1, duration: t }, 0.3);
+    // 3. EXPLOSIVE UPPERCUT (Attacker springs up, rear hand punches vertically straight up)
+    slamTimeline.to(this.joints.leftHip.rotation, { x: -0.05, duration: 0.25 }, 0.25);
+    slamTimeline.to(this.joints.rightHip.rotation, { x: -0.05, duration: 0.25 }, 0.25);
+    slamTimeline.to(this.position, { y: 0.2, duration: 0.25 }, 0.25); // jump slightly on launch
     
-    // Attacker stands up high
-    slamTimeline.to(this.joints.leftHip.rotation, { x: -0.05, duration: t }, 0.3);
-    slamTimeline.to(this.joints.rightHip.rotation, { x: -0.05, duration: t }, 0.3);
-    slamTimeline.to(this.position, { y: 0.1, duration: t }, 0.3);
+    // Drive arm straight up
+    slamTimeline.to(rearShoulder.rotation, { x: 1.8, y: isOrthodox ? -0.1 : 0.1, z: 0.4, duration: 0.2 }, 0.25);
+    slamTimeline.to(rearElbow.rotation, { x: -0.15, duration: 0.2 }, 0.25);
     
-    // Defender gets lifted high and inverted
+    // Defender gets launched vertically and flies backward in slow-motion
     slamTimeline.to(targetFighter.position, { 
-      x: this.position.x + this.direction * 0.2, 
-      y: 1.8, 
+      x: this.position.x + side * 1.5, // fly backward
+      y: 1.8, // peak of launch
+      duration: t, 
+      ease: "power1.out" 
+    }, 0.25);
+    
+    // Spin defender backward from head impact
+    slamTimeline.to(targetFighter.modelGroup.rotation, { 
+      x: -Math.PI * 0.4, // backward tilt
+      z: -side * Math.PI * 0.2, // spiral spin
       duration: t, 
       ease: "power2.out" 
-    }, 0.3);
+    }, 0.25);
+
+    // 4. CRASH & LANDING (Attacker returns to ground, defender slams flat on canvas)
+    const slamT = 0.22;
+    slamTimeline.to(this.position, { y: 0, duration: slamT }, 0.25 + t);
     
-    // Rotate defender upside down
-    slamTimeline.to(targetFighter.modelGroup.rotation, { 
-      x: Math.PI * 0.9, 
-      duration: t, 
-      ease: "power1.inOut" 
-    }, 0.3);
-
-    // 3. SLAM DOWN PHASE (Fast descent)
-    const slamT = 0.2;
-    // Attacker pulls arms down
-    slamTimeline.to(this.joints.leftShoulder.rotation, { x: 0.5, duration: slamT }, 0.3 + t);
-    slamTimeline.to(this.joints.rightShoulder.rotation, { x: 0.5, duration: slamT }, 0.3 + t);
-    slamTimeline.to(this.joints.chest.rotation, { x: 0.4, duration: slamT }, 0.3 + t);
-    slamTimeline.to(this.position, { y: 0, duration: slamT }, 0.3 + t);
-
-    // Defender gets slammed onto the canvas hard
     slamTimeline.to(targetFighter.position, { 
-      x: this.position.x + this.direction * 1.5, 
       y: 0.1, 
       duration: slamT, 
       ease: "power2.in" 
-    }, 0.3 + t);
+    }, 0.25 + t);
     
     slamTimeline.to(targetFighter.modelGroup.rotation, { 
       x: 0, 
-      z: -this.direction * Math.PI * 0.5, // Lying flat sideways/backwards
+      z: -side * Math.PI * 0.5, // Lying flat sideways/backwards
       duration: slamT 
-    }, 0.3 + t);
+    }, 0.25 + t);
 
-    // 4. IMPACT
+    // Impact event
     slamTimeline.call(() => {
       if (onImpact) onImpact();
-    }, null, 0.3 + t + slamT);
+    }, null, 0.25 + t + slamT);
   }
 
   playStunned() {
