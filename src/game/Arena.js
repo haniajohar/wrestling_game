@@ -6,6 +6,7 @@ export class Arena {
     this.lights = [];
     this.flashSpheres = [];
     this.ropes = [];
+    this.cheerIntensity = 0.0;
     
     this.createStage();
     this.createLights();
@@ -227,10 +228,125 @@ export class Arena {
   }
 
   createCrowd() {
+    this.spectators = [];
+    this.spectatorGroup = new THREE.Group();
+    this.scene.add(this.spectatorGroup);
+
+    // Geometries
+    const headGeom = new THREE.SphereGeometry(0.12, 8, 8);
+    const bodyGeom = new THREE.CylinderGeometry(0.15, 0.15, 0.42, 8);
+    
+    // Low poly seat geom
+    const seatGeom = new THREE.BoxGeometry(0.42, 0.08, 0.42);
+    const seatMat = new THREE.MeshStandardMaterial({ color: '#161925', roughness: 0.9 });
+
+    // Shirt colors for variety
+    const colors = ['#3366cc', '#dc3912', '#109618', '#990099', '#3b3eac', '#0099c6', '#dd4477', '#66aa00', '#b82e2e', '#316395'];
+    const skinColors = ['#ffdbac', '#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#ffad60'];
+
+    // 4 sides around the ring: Left, Right, Front, Back
+    const sides = ['left', 'right', 'front', 'back'];
+    const tiers = [
+      { dist: 8.2, height: 0.15 },
+      { dist: 10.4, height: 0.75 },
+      { dist: 12.6, height: 1.35 }
+    ];
+
+    sides.forEach((side) => {
+      tiers.forEach((tier, tierIdx) => {
+        // Place spectators along the row
+        const span = 13.5; // width of ring seating span
+        const step = 0.85;
+        const count = Math.floor(span / step);
+        
+        for (let i = 0; i < count; i++) {
+          const offset = (i - count / 2) * step;
+          
+          let x = 0, z = 0;
+          let y = tier.height;
+          let rotationY = 0;
+
+          if (side === 'left') {
+            x = -tier.dist;
+            z = offset;
+            rotationY = Math.PI / 2;
+          } else if (side === 'right') {
+            x = tier.dist;
+            z = offset;
+            rotationY = -Math.PI / 2;
+          } else if (side === 'front') {
+            x = offset;
+            z = tier.dist;
+            rotationY = 0;
+          } else if (side === 'back') {
+            x = offset;
+            z = -tier.dist;
+            rotationY = Math.PI;
+          }
+
+          // Don't spawn corner overlaps too much
+          if (Math.abs(offset) > tier.dist - 0.5) continue;
+
+          const spec = new THREE.Group();
+          spec.position.set(x, y, z);
+          spec.rotation.y = rotationY + (Math.random() * 0.3 - 0.15); // face slightly ring center
+
+          // 1. Seat
+          const seat = new THREE.Mesh(seatGeom, seatMat);
+          seat.position.y = -0.15;
+          spec.add(seat);
+
+          // 2. Shirt Body
+          const shirtColor = colors[Math.floor(Math.random() * colors.length)];
+          const bodyMat = new THREE.MeshStandardMaterial({
+            color: new THREE.Color(shirtColor),
+            roughness: 0.8
+          });
+          const body = new THREE.Mesh(bodyGeom, bodyMat);
+          body.castShadow = true;
+          spec.add(body);
+
+          // 3. Head
+          const skinColor = skinColors[Math.floor(Math.random() * skinColors.length)];
+          const headMat = new THREE.MeshStandardMaterial({
+            color: new THREE.Color(skinColor),
+            roughness: 0.6
+          });
+          const head = new THREE.Mesh(headGeom, headMat);
+          head.position.y = 0.30;
+          head.castShadow = true;
+          spec.add(head);
+
+          // 4. Arms (for raising/cheering)
+          const armGeom = new THREE.CylinderGeometry(0.03, 0.03, 0.28, 6);
+          
+          const leftArm = new THREE.Mesh(armGeom, bodyMat);
+          leftArm.position.set(-0.18, 0.08, 0);
+          leftArm.rotation.z = Math.PI / 6; // default rest
+          spec.add(leftArm);
+          
+          const rightArm = new THREE.Mesh(armGeom, bodyMat);
+          rightArm.position.set(0.18, 0.08, 0);
+          rightArm.rotation.z = -Math.PI / 6;
+          spec.add(rightArm);
+
+          // Add metadata
+          spec.userData = {
+            baseY: y,
+            bobOffset: Math.random() * Math.PI * 2,
+            bobSpeed: 3 + Math.random() * 4,
+            leftArm: leftArm,
+            rightArm: rightArm,
+          };
+
+          this.spectatorGroup.add(spec);
+          this.spectators.push(spec);
+        }
+      });
+    });
+
     // Blinking cameras / ambient stadium crowd stars
     const crowdCount = 120;
-    const group = new THREE.Group();
-    
     const starGeom = new THREE.SphereGeometry(0.04, 8, 8);
     const starMat = new THREE.MeshBasicMaterial({
       color: '#ffffff',
@@ -239,10 +355,9 @@ export class Arena {
     });
 
     for (let i = 0; i < crowdCount; i++) {
-      // Place in a broad spherical ring around arena
       const radius = 18 + Math.random() * 12;
       const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos((Math.random() * 1.2) - 0.2); // keep above ground/horizon
+      const phi = Math.acos((Math.random() * 1.2) - 0.2);
 
       const x = radius * Math.sin(phi) * Math.cos(theta);
       const y = radius * Math.sin(phi) * Math.sin(theta);
@@ -251,42 +366,62 @@ export class Arena {
       const flash = new THREE.Mesh(starGeom, starMat.clone());
       flash.position.set(x, Math.max(0.5, y), z);
       
-      // Custom blink metadata
       flash.userData = {
         blinkSpeed: 0.05 + Math.random() * 0.15,
         isActive: Math.random() > 0.8,
         counter: Math.random() * 10
       };
 
-      group.add(flash);
+      this.scene.add(flash);
       this.flashSpheres.push(flash);
     }
-    
-    this.scene.add(group);
+  }
+
+  triggerCheer(intensity = 1.0) {
+    this.cheerIntensity = Math.min(1.5, this.cheerIntensity + intensity);
   }
 
   update(deltaTime) {
+    // Decay cheer intensity slowly
+    this.cheerIntensity = Math.max(0, this.cheerIntensity - deltaTime * 1.8);
+
+    // Animate spectators
+    const time = Date.now() * 0.001;
+    this.spectators.forEach((spec) => {
+      const u = spec.userData;
+      
+      if (this.cheerIntensity > 0.05) {
+        // High cheer bobbing (jumping)
+        spec.position.y = u.baseY + Math.abs(Math.sin(time * 15 + u.bobOffset)) * (0.16 * this.cheerIntensity);
+        // Hands up
+        u.leftArm.rotation.z = Math.PI - 0.4 + Math.sin(time * 20) * 0.15;
+        u.rightArm.rotation.z = -Math.PI + 0.4 - Math.sin(time * 20) * 0.15;
+      } else {
+        // Idle ambient bobbing
+        spec.position.y = u.baseY + Math.sin(time * u.bobSpeed + u.bobOffset) * 0.012;
+        // Rest arms
+        u.leftArm.rotation.z = Math.PI / 6;
+        u.rightArm.rotation.z = -Math.PI / 6;
+      }
+    });
+
     // Random camera flashes
     this.flashSpheres.forEach((flash) => {
       flash.userData.counter += deltaTime;
       
       if (flash.userData.isActive) {
-        // Decay bright flash
         flash.material.opacity = Math.max(0.1, flash.material.opacity - deltaTime * 6);
         if (flash.material.opacity <= 0.1) {
           flash.userData.isActive = false;
           flash.userData.counter = 0;
-          flash.material.color.set('#ffffff'); // reset color
+          flash.material.color.set('#ffffff');
         }
       } else {
-        // Low ambient glow
         flash.material.opacity = 0.15 + Math.sin(flash.userData.counter * flash.userData.blinkSpeed * 10) * 0.08;
         
-        // Randomly trigger snap camera flash
         if (Math.random() < 0.001) {
           flash.userData.isActive = true;
           flash.material.opacity = 1.0;
-          // Random tint for camera flashes (mostly white, some cyan/blue/magenta)
           const rand = Math.random();
           if (rand < 0.1) flash.material.color.set('#00ffff');
           else if (rand < 0.2) flash.material.color.set('#ff00ff');
@@ -296,10 +431,8 @@ export class Arena {
     });
 
     // Make ropes vibrate slightly over time (fake simulation)
-    const time = Date.now() * 0.001;
     this.ropes.forEach((rope, idx) => {
-      // Very small scaling fluctuation to simulate springiness
-      rope.scale.z = 1.0 + Math.sin(time + idx) * 0.0008;
+      rope.scale.z = 1.0 + Math.sin(time * 2 + idx) * 0.0008;
     });
   }
 }

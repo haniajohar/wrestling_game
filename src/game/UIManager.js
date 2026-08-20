@@ -172,6 +172,7 @@ export class UIManager {
       soundManagerInstance.playClick(220, 0.1);
       this.updateCareerProgress();
       this.showScreen('menu');
+      soundManagerInstance.stopAmbientNoise();
     });
   }
 

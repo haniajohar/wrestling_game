@@ -5,6 +5,7 @@ import { CameraSystem } from './CameraSystem.js';
 import { CombatSystem } from './CombatSystem.js';
 import { UIManager } from './UIManager.js';
 import { WRESTLERS } from './WrestlerDefinitions.js';
+import { soundManagerInstance } from './SoundManager.js';
 
 export class GameManager {
   constructor() {
@@ -120,6 +121,9 @@ export class GameManager {
 
     this.ui.setupMatchHUD(pDef.name, oDef.name, levelText);
     this.ui.showScreen('hud');
+
+    // Start background crowd murmur sound
+    soundManagerInstance.startAmbientNoise();
   }
 
   awardMatchPoints(points) {
@@ -149,6 +153,9 @@ export class GameManager {
 
     // Trigger end summary
     this.ui.showResultsScreen(playerWon, this.matchPoints, this.careerPoints, levelUnlocked);
+
+    // Stop background crowd murmur
+    soundManagerInstance.stopAmbientNoise();
   }
 
   updateTimer(deltaTime) {

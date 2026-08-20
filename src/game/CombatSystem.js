@@ -43,6 +43,7 @@ export class CombatSystem {
     this.refCountingActive = false;
     this.mashProgress = 0;
     this.mashDecay = 15; // amount of progress lost per second
+    this.crowdChantTimer = 0;
 
     this.setupInput();
   }
@@ -193,11 +194,15 @@ export class CombatSystem {
       const remainingHealth = defender.takeDamage(Math.round(finalDmg));
       this.ui.updateHealthBars(this.player.health, this.opponent.health);
 
-      // Sound play
+      // Sound play and crowd cheer
       if (attackType === 'punch') {
         soundManagerInstance.playPunch();
+        if (this.game.arena) this.game.arena.triggerCheer(0.65);
+        soundManagerInstance.playCrowdRoar(0.6);
       } else {
         soundManagerInstance.playKick();
+        if (this.game.arena) this.game.arena.triggerCheer(1.1);
+        soundManagerInstance.playCrowdRoar(0.95);
       }
 
       // Screen flash and screen vibration on heavy hit
@@ -270,6 +275,8 @@ export class CombatSystem {
         // Flash screen
         this.ui.triggerScreenFlash();
         soundManagerInstance.playSlam();
+        if (this.game.arena) this.game.arena.triggerCheer(1.5);
+        soundManagerInstance.playCrowdRoar(1.4);
         
         // Award points
         if (attacker.isPlayer) {
@@ -295,6 +302,8 @@ export class CombatSystem {
     
     // Sound/shake effects
     soundManagerInstance.playCounter();
+    if (this.game.arena) this.game.arena.triggerCheer(1.1);
+    soundManagerInstance.playCrowdRoar(0.95);
     this.camera.shake(0.2);
   }
 
@@ -360,6 +369,10 @@ export class CombatSystem {
         this.refCountingActive = false;
         this.ui.hidePinPrompt();
         this.ui.hideRefCountScreen();
+        
+        // Dynamic crowd roar on victory bell
+        if (this.game.arena) this.game.arena.triggerCheer(1.6);
+        soundManagerInstance.playCrowdRoar(1.6);
         
         const playerWon = this.player.state === 'pinning';
         this.game.endMatch(playerWon);
@@ -573,10 +586,48 @@ export class CombatSystem {
     
     // 4. Pinning updates
     this.updatePinning(deltaTime);
+
+    // 5. Periodic crowd chanting
+    if (this.game.arena && !this.game.isGameOver && !this.refCountingActive) {
+      this.crowdChantTimer += deltaTime;
+      if (this.crowdChantTimer >= 9.0) {
+        this.crowdChantTimer = 0;
+        this.triggerCrowdChant();
+      }
+    }
   }
 
   // 3D-to-2D Projected points popups
   spawnPointPopup(text, pos3d, isCombo = false) {
     this.ui.createPointsPopup(text, pos3d, isCombo);
+  }
+
+  triggerCrowdChant() {
+    const pId = this.player.def.id;
+    let chants = ["LET'S GO CHAMP!", "YEAH!", "HIT HIM!", "FIGHT! FIGHT!"];
+    if (pId === 'mike_tyson') {
+      chants = ["TYSON! TYSON!", "IRON MIKE!", "KNOCK HIM OUT MIKE!"];
+    } else if (pId === 'muhammad_ali') {
+      chants = ["ALI! ALI!", "THE GREATEST!", "FLOAT LIKE A BUTTERFLY!"];
+    } else if (pId === 'rocky_balboa') {
+      chants = ["ROCKY! ROCKY!", "GO ROCKY!", "STALLION! STALLION!"];
+    }
+
+    const chantText = chants[Math.floor(Math.random() * chants.length)];
+    
+    // Visual Arena jump cheer
+    if (this.game.arena) {
+      this.game.arena.triggerCheer(1.1);
+    }
+    // Audio roar
+    soundManagerInstance.playCrowdRoar(0.85);
+
+    // Spawn popup floating from random arena spot above crowd seating sides
+    const randomOffset = new THREE.Vector3(
+      (Math.random() * 2 - 1) * 3.5,
+      2.2 + Math.random() * 0.8,
+      (Math.random() * 2 - 1) * 3.5
+    );
+    this.spawnPointPopup(chantText, randomOffset, true);
   }
 }
