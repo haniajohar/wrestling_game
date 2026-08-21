@@ -20,6 +20,7 @@ export const WRESTLERS = {
       skinRoughness: 0.22, // Sweaty specular
       skinMetalness: 0.05,
       faceTexturePath: '/tyson_face.jpg', // Projected face texture
+      bodyTexturePath: '/tyson_body.jpg',
       tightsColor: '#111111', // Black boxing trunks
       bootsColor: '#111111', // Black boots
       armorColor: '#cc1111', // Red boxing gloves
@@ -59,6 +60,7 @@ export const WRESTLERS = {
       skinRoughness: 0.18, // Sweaty specular
       skinMetalness: 0.05,
       faceTexturePath: '/ali_face.jpg', // Projected face texture
+      bodyTexturePath: '/ali_body.jpg',
       tightsColor: '#f1f2f6', // White boxing trunks
       bootsColor: '#f1f2f6', // White boots
       armorColor: '#cc1111', // Red boxing gloves
@@ -98,6 +100,7 @@ export const WRESTLERS = {
       skinRoughness: 0.2, // Sweaty specular
       skinMetalness: 0.05,
       faceTexturePath: '/rocky_face.jpg', // Projected face texture
+      bodyTexturePath: '/rocky_body.jpg',
       tightsColor: '#0a3d91', // Blue trunks
       bootsColor: '#f1f2f6', // White boots
       armorColor: '#cc1111', // Red boxing gloves

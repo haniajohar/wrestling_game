@@ -1,6 +1,90 @@
 import * as THREE from 'three';
 import { gsap } from 'gsap';
 
+function loadTransparentTexture(path) {
+  const texture = new THREE.Texture();
+  const loader = new THREE.ImageLoader();
+  loader.load(path, (image) => {
+    const canvas = document.createElement('canvas');
+    const width = image.width;
+    const height = image.height;
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(image, 0, 0);
+    
+    const imgData = ctx.getImageData(0, 0, width, height);
+    const data = imgData.data;
+    
+    const visited = new Uint8Array(width * height);
+    const queue = [];
+    const threshold = 45; // threshold for dark background pixels
+    
+    // Add 4 corners as seeds
+    const seeds = [
+      [0, 0],
+      [width - 1, 0],
+      [0, height - 1],
+      [width - 1, height - 1]
+    ];
+    
+    seeds.forEach(([sx, sy]) => {
+      const idx = sy * width + sx;
+      if (!visited[idx]) {
+        visited[idx] = 1;
+        queue.push(sx, sy);
+      }
+    });
+    
+    while (queue.length > 0) {
+      const cy = queue.pop();
+      const cx = queue.pop();
+      
+      const idx = cy * width + cx;
+      const dataIdx = idx * 4;
+      
+      data[dataIdx + 3] = 0; // set transparent
+      
+      const neighbors = [
+        [cx + 1, cy],
+        [cx - 1, cy],
+        [cx, cy + 1],
+        [cx, cy - 1]
+      ];
+      
+      for (let i = 0; i < 4; i++) {
+        const nx = neighbors[i][0];
+        const ny = neighbors[i][1];
+        
+        if (nx >= 0 && nx < width && ny >= 0 && ny < height) {
+          const nIdx = ny * width + nx;
+          if (!visited[nIdx]) {
+            const nDataIdx = nIdx * 4;
+            const nr = data[nDataIdx];
+            const ng = data[nDataIdx + 1];
+            const nb = data[nDataIdx + 2];
+            
+            if (nr < threshold && ng < threshold && nb < threshold) {
+              visited[nIdx] = 1;
+              queue.push(nx, ny);
+            }
+          }
+        }
+      }
+    }
+    
+    ctx.putImageData(imgData, 0, 0);
+    
+    texture.image = canvas;
+    texture.format = THREE.RGBAFormat;
+    texture.needsUpdate = true;
+  }, undefined, (err) => {
+    console.error("Failed to load transparent texture: " + path, err);
+  });
+  
+  return texture;
+}
+
 export class Fighter {
   constructor(scene, wrestlerDef, isPlayer, startX = 0) {
     this.scene = scene;
@@ -134,6 +218,23 @@ export class Fighter {
     abdomenMesh.add(chestMesh);
     this.joints.chest = chestMesh;
 
+    // Torso Plane
+    this.torsoMesh = null;
+    if (visuals.bodyTexturePath) {
+      const bodyTex = loadTransparentTexture(visuals.bodyTexturePath);
+      const torsoGeom = new THREE.PlaneGeometry(1.05, 1.35);
+      const torsoMat = new THREE.MeshPhysicalMaterial({
+        map: bodyTex,
+        transparent: true,
+        roughness: 0.22,
+        metalness: 0.05,
+        clearcoat: 0.4,
+        side: THREE.DoubleSide
+      });
+      this.torsoMesh = new THREE.Mesh(torsoGeom, torsoMat);
+      chestMesh.add(this.torsoMesh);
+    }
+
     // Neck
     const neckMesh = new THREE.Mesh(neckGeom, skinMat);
     neckMesh.position.y = 0.5;
@@ -141,30 +242,28 @@ export class Fighter {
     this.joints.neck = neckMesh;
 
     // Head
-    let headMatToUse = skinMat;
-    if (visuals.faceTexturePath) {
-      const loader = new THREE.TextureLoader();
-      const faceTex = loader.load(visuals.faceTexturePath);
-      
-      // Face texture mapping parameters
-      faceTex.center.set(0.5, 0.5);
-      faceTex.wrapS = THREE.ClampToEdgeWrapping;
-      faceTex.wrapT = THREE.ClampToEdgeWrapping;
-      
-      headMatToUse = new THREE.MeshPhysicalMaterial({
-        map: faceTex,
-        roughness: 0.18,
-        metalness: 0.05,
-        clearcoat: 0.4,
-        clearcoatRoughness: 0.3
-      });
-    }
-
-    const headMesh = new THREE.Mesh(headGeom, headMatToUse);
+    const headMesh = new THREE.Mesh(headGeom, skinMat);
     headMesh.position.y = 0.35;
     headMesh.castShadow = true;
     neckMesh.add(headMesh);
     this.joints.head = headMesh;
+
+    // Face Plane
+    this.faceMesh = null;
+    if (visuals.faceTexturePath) {
+      const faceTex = loadTransparentTexture(visuals.faceTexturePath);
+      const faceGeom = new THREE.PlaneGeometry(0.52, 0.52);
+      const faceMat = new THREE.MeshPhysicalMaterial({
+        map: faceTex,
+        transparent: true,
+        roughness: 0.15,
+        metalness: 0.05,
+        clearcoat: 0.3,
+        side: THREE.DoubleSide
+      });
+      this.faceMesh = new THREE.Mesh(faceGeom, faceMat);
+      headMesh.add(this.faceMesh);
+    }
 
     // Chest/Abdomen Accessories
     if (this.def.id === 'mike_tyson') {
@@ -327,6 +426,16 @@ export class Fighter {
     
     // Look forward at opponent, chin tucked
     this.joints.head.rotation.set(-0.06, side * 0.35, 0);
+    
+    // Dynamically align the 2D photo plates to face the screen/camera
+    if (this.faceMesh) {
+      this.faceMesh.position.set(-side * 0.08, 0.02, 0.26);
+      this.faceMesh.rotation.y = side * 0.6;
+    }
+    if (this.torsoMesh) {
+      this.torsoMesh.position.set(-side * 0.12, -0.32, 0.38);
+      this.torsoMesh.rotation.y = side * 0.6;
+    }
     
     // Guard Hands (Lead hand is forward, Rear hand tucked guarding chin)
     const isLeadLeft = (side === 1); 
