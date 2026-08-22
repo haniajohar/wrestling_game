@@ -82,6 +82,14 @@ export class CameraSystem {
     }, 0.7);
   }
 
+  toggleMode() {
+    if (this.mode === 'tracking') {
+      this.mode = 'boxerpov';
+    } else if (this.mode === 'boxerpov') {
+      this.mode = 'tracking';
+    }
+  }
+
   update(player, opponent, deltaTime) {
     // 1. Calculate base targets if in normal tracking mode
     if (this.mode === 'tracking') {
@@ -105,6 +113,22 @@ export class CameraSystem {
       
       // Lerp lookAt target
       this.targetLookAt.set(mid.x, 1.25, 0);
+    } else if (this.mode === 'boxerpov') {
+      const p = player.position;
+      const o = opponent.position;
+      const side = player.direction;
+      
+      // Position camera over the shoulder of the player, shifted towards the screen (global +Z)
+      const targetX = p.x - side * 1.5;
+      const targetY = 2.05;
+      const targetZ = 1.55;
+
+      this.camera.position.x = THREE.MathUtils.lerp(this.camera.position.x, targetX, 0.12);
+      this.camera.position.y = THREE.MathUtils.lerp(this.camera.position.y, targetY, 0.12);
+      this.camera.position.z = THREE.MathUtils.lerp(this.camera.position.z, targetZ, 0.12);
+      
+      // Focus lookAt directly on the opponent's face
+      this.targetLookAt.set(o.x, 1.85, 0);
     }
     
     // 2. Smoothly update lookAt orientation

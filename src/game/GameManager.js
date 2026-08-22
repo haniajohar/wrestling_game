@@ -83,6 +83,13 @@ export class GameManager {
     this.timerAcc = 0;
     this.timeScale = 1.0;
     this.activeDifficulty = difficulty;
+    
+    // Reset camera system view to Classic
+    if (this.cameraSystem) {
+      this.cameraSystem.mode = 'tracking';
+      const camBtn = document.getElementById('toggle-camera-btn');
+      if (camBtn) camBtn.textContent = '📷 VIEW: CLASSIC';
+    }
 
     // 1. Clean up existing fighters
     if (this.player) {

@@ -174,6 +174,16 @@ export class UIManager {
       this.showScreen('menu');
       soundManagerInstance.stopAmbientNoise();
     });
+
+    // Camera toggle click
+    const camBtn = document.getElementById('toggle-camera-btn');
+    if (camBtn) {
+      camBtn.addEventListener('click', () => {
+        soundManagerInstance.playClick(440, 0.08);
+        this.game.cameraSystem.toggleMode();
+        camBtn.textContent = this.game.cameraSystem.mode === 'tracking' ? '📷 VIEW: CLASSIC' : '📷 VIEW: BOXER POV';
+      });
+    }
   }
 
   triggerButtonShake(element) {

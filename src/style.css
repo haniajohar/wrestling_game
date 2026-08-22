@@ -1079,3 +1079,31 @@ kbd.key-active {
 #character-select::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.25);
 }
+
+.camera-toggle-btn {
+  margin-top: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 0.85);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(4px);
+  outline: none;
+  pointer-events: auto;
+}
+.camera-toggle-btn:hover {
+  background: rgba(0, 255, 255, 0.15);
+  border-color: rgba(0, 255, 255, 0.4);
+  color: #00ffff;
+  box-shadow: 0 0 10px rgba(0, 255, 255, 0.25);
+  transform: scale(1.05);
+}
+.camera-toggle-btn:active {
+  transform: scale(0.95);
+}

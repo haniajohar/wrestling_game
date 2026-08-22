@@ -64,6 +64,13 @@ export class CombatSystem {
       if (key === 'i') this.handlePlayerBlock(true);
       if (key === 'l') this.handlePlayerGrapple();
       if (key === ' ') this.handleSpacePress();
+      if (key === 'c') {
+        this.cameraSystem.toggleMode();
+        const camBtn = document.getElementById('toggle-camera-btn');
+        if (camBtn) {
+          camBtn.textContent = this.cameraSystem.mode === 'tracking' ? '📷 VIEW: CLASSIC' : '📷 VIEW: BOXER POV';
+        }
+      }
       
       // Visual keyboard feedback
       this.ui.setKeyActive(e.key, true);
