@@ -126,8 +126,21 @@ export class Fighter {
   createModel() {
     const visuals = this.def.visuals;
     
+    // Load sweaty skin and glove textures
+    const textureLoader = new THREE.TextureLoader();
+    
+    const skinTex = textureLoader.load('/skin_texture.jpg');
+    skinTex.wrapS = THREE.RepeatWrapping;
+    skinTex.wrapT = THREE.RepeatWrapping;
+    skinTex.repeat.set(1.2, 2.5);
+
+    const gloveTex = textureLoader.load('/glove_leather.jpg');
+    gloveTex.wrapS = THREE.RepeatWrapping;
+    gloveTex.wrapT = THREE.RepeatWrapping;
+
     // Materials
     const skinMat = new THREE.MeshPhysicalMaterial({
+      map: skinTex,
       color: new THREE.Color(visuals.skinColor),
       roughness: visuals.skinRoughness,
       metalness: visuals.skinMetalness,
@@ -149,11 +162,11 @@ export class Fighter {
     });
 
     const armorMat = new THREE.MeshPhysicalMaterial({
+      map: gloveTex,
       color: new THREE.Color(visuals.armorColor),
-      roughness: visuals.armorRoughness || 0.1,
-      metalness: visuals.armorMetalness || 0.9,
-      clearcoat: visuals.clearcoat || 0,
-      clearcoatRoughness: visuals.clearcoatRoughness || 0,
+      roughness: visuals.armorRoughness || 0.2,
+      metalness: visuals.armorMetalness || 0.05,
+      clearcoat: 0.4,
     });
 
     const hairMat = new THREE.MeshPhysicalMaterial({
