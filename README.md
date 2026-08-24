@@ -4,14 +4,25 @@ SLAMFORCE 3D is a high-fidelity, 3D-style combat game designed for modern web br
 
 ## 🚀 Key Features
 
+* **Tactical Boxer AI:** Replaces basic random actions with professional boxer footwork:
+  * **Reaction Auto-Blocks:** Auto-blocks player attacks with reaction delays scaling from 100ms (Hard) to 250ms (Easy).
+  * **Step-Back Slips:** Actively steps back while blocking to slide out of player punch ranges.
+  * **Counter-Punching Bait:** Steps back and baits players into swinging, countering with snapping punches.
+  * **Double-Jab Combos:** Hard AI strings punches together (e.g. snapping a double-jab 200ms apart) to break guard timings.
+  * **Mid-Range Circling:** AI circles and sways mid-ring instead of walking in straight lines.
+* **Professional Match UI (Contender Mode):** Swapped generic "AI OPPONENT" text overlays on the HUD with realistic boxing titles like "CONTENDER", treating them as real fighters.
 * **3D Humanoid Rigging & Boxing Stances:** Fighters stand in classic Orthodox (left-shoulder forward) or Southpaw guard stances, protecting their chins with hands up.
 * **Tyson-Style Bob & Weave:** Procedural idle animations bob boxers up and down while weaving their chest and head side-to-side in a dynamic weight-shifting rhythm.
 * **Step-Shuffle Gaits:** Standard robotic walk cycles are replaced with sliding step-shuffles, keeping hands raised in guard positions.
 * **Snapping Jabs & Heavy Crosses:** Jabs snap straight out using the lead hand, while heavy punches drive a powerful rear-hand Cross punch with full torso rotation and hip pivot.
 * **Launching Uppercut Knockouts:** Grapples trigger a cinematic uppercut. The attacker ducks low, winds up, and strikes vertically, launching the opponent in slow-motion to crash flat on their back.
+* **Immersive Boxer POV Camera View:** Switch instantly to an over-the-shoulder POV behind the player's head, looking directly down the line of sight at the opponent's face. Toggle via the HUD button or press **`C`** on your laptop keyboard.
+* **Fully Textured Sweaty Skin & Leather Gloves:**
+  * **Pores & Sweat:** Applies a high-resolution sweaty muscle skin texture (`skin_texture.jpg`) across shins, thighs, shoulders, arms, and neck, tinted to match each boxer's skin tone.
+  * **Glove Creasing & Stitching:** Wrapped hand spheres in a realistic red leather texture (`glove_leather.jpg`) featuring wrinkles and sports stitching.
 * **Animated 3D Stadium Audience:** Over 180 low-poly spectators sit in three rising tiers surrounding the ring. They bob ambiently, jump out of their seats, and wave their arms dynamically based on fight impact intensities.
 * **Dynamic Boxer Chant Popups:** Every 9 seconds, the crowd chants your chosen boxer's name, spawning 3D text billboards (e.g. *"TYSON! TYSON!"*, *"ALI! ALI!"*, *"GO ROCKY!"*) floating in space above the seating tiers.
-* **Photo-Realistic Face Textures:** Direct faces of legendary boxers (Mike Tyson, Muhammad Ali, Rocky Balboa) generated via AI texture mapping, loaded dynamically onto 3D head spheres using Three.js `TextureLoader`.
+* **Photo-Realistic Face & Torso Textures:** AI-generated body textures mapped onto flat quads and dynamically skewed by `side * 0.6` to face the camera at a three-quarters angle, keyed out dynamically using an in-memory flood-fill alpha channel.
 * **Procedural Sound FX & Murmurs (Web Audio API):** Low-latency synthesized sound effects, including:
   * **Ambient Murmur:** Quiet background crowd roar looping throughout the match.
   * **Cheering Roars:** Swelling bandpass filtered noise bursts triggering on strikes.
@@ -33,6 +44,7 @@ SLAMFORCE 3D is a high-fidelity, 3D-style combat game designed for modern web br
 | **I** | Guard Block | Reduces damage by 75%. Block *exactly* as opponent strikes to trigger a **Counter Stun**! |
 | **L** | Grapple / Special | Grab opponent at close range to execute your boxer's signature knockout blow. |
 | **Space** | Pin / Kickout | Hold to Pin down a fallen opponent, or mash rapidly to Kickout of an opponent's pin. |
+| **C** | Toggle Camera View | Switch between **Classic Side View** and **Immersive Boxer POV**. |
 
 ---
 

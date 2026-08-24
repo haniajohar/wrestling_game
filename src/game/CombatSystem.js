@@ -423,18 +423,28 @@ export class CombatSystem {
     
     // Handle distance boundary blocking/reaction delays
     const dist = Math.abs(this.opponent.position.x - this.player.position.x);
+    const difficulty = this.game.activeDifficulty;
 
-    // AI Reaction auto-block when player starts punch/kick
+    // 1. AI Reaction auto-block when player starts punch/kick
     const isPlayerAttacking = this.player.state === 'striking' || this.player.state === 'kicking';
-    if (isPlayerAttacking && dist < 1.6 && this.opponent.state !== 'blocking') {
-      const blockProb = this.game.activeDifficulty === 1 ? 0.05 : (this.game.activeDifficulty === 2 ? 0.35 : 0.75);
+    if (isPlayerAttacking && dist < 1.65 && this.opponent.state !== 'blocking') {
+      const blockProb = difficulty === 1 ? 0.08 : (difficulty === 2 ? 0.45 : 0.85);
       if (Math.random() < blockProb && !this.aiIsTargetingBlock) {
         this.aiIsTargetingBlock = true;
+        
+        // Human reaction delay (100ms - 250ms depending on level)
+        const delay = difficulty === 3 ? 100 : (difficulty === 2 ? 160 : 250);
         setTimeout(() => {
           if (this.opponent.state === 'idle' || this.opponent.state === 'walking') {
             this.opponent.playBlock(true);
+            
+            // Slip or step back while blocking
+            if (difficulty >= 2 && Math.random() < 0.6) {
+              this.opponent.state = 'walking';
+              this.opponent.velocity.x = -this.opponent.direction * 1.6;
+            }
           }
-        }, 100);
+        }, delay);
       }
     }
 
@@ -443,61 +453,92 @@ export class CombatSystem {
       this.opponent.playBlock(false);
     }
 
-    // Main AI decision loop
-    if (this.aiTimer >= this.aiDecisionInterval) {
+    // 2. Main Boxer AI decision loop (Faster decisions for harder levels)
+    const interval = difficulty === 3 ? 0.45 : (difficulty === 2 ? 0.6 : 0.8);
+    if (this.aiTimer >= interval) {
       this.aiTimer = 0;
       
-      const difficulty = this.game.activeDifficulty;
+      const rand = Math.random();
       
-      // Determine action
+      // A. Out of strike range: move tactically
       if (dist > this.ranges.kick) {
-        // Move towards player
-        this.opponent.state = 'walking';
-        this.opponent.velocity.x = this.opponent.direction * 1.8 * this.opponent.def.combat.speedMultiplier;
-      } else {
-        // Close range choices
-        const rand = Math.random();
-        
+        if (difficulty >= 2 && rand < 0.25) {
+          // Circle/Drift back and forth (bob and weave idle)
+          this.opponent.state = 'idle';
+        } else {
+          // Walk forward to close distance
+          this.opponent.state = 'walking';
+          this.opponent.velocity.x = this.opponent.direction * 1.8 * this.opponent.def.combat.speedMultiplier;
+        }
+      } 
+      // B. Inside strike range: Boxer attack/defense choices
+      else {
+        // Harder AI reacts to player blocks
+        if (difficulty === 3 && this.player.state === 'blocking') {
+          if (rand < 0.8) {
+            // Grapple to break guard!
+            this.opponent.playGrapple(() => this.resolveGrapple(this.opponent, this.player));
+          } else {
+            // Tactical step-back
+            this.opponent.state = 'walking';
+            this.opponent.velocity.x = -this.opponent.direction * 1.8;
+          }
+          return;
+        }
+
+        // Standard strike selection
         if (difficulty === 1) {
-          // Easy AI
-          if (rand < 0.3) {
+          // Easy: slow punches, random walks
+          if (rand < 0.35) {
             this.opponent.playPunch(() => this.resolveHit(this.opponent, this.player, 'punch'));
-          } else if (rand < 0.45) {
+          } else if (rand < 0.5) {
             this.opponent.playDropkick(() => this.resolveHit(this.opponent, this.player, 'kick'));
           } else {
-            // Idle / drift
             this.opponent.state = 'idle';
           }
         } else if (difficulty === 2) {
-          // Medium AI
-          if (rand < 0.4) {
+          // Medium: Tactical jabs, crosses, blocks, and step-backs
+          if (rand < 0.38) {
+            // Fast jab
             this.opponent.playPunch(() => this.resolveHit(this.opponent, this.player, 'punch'));
-          } else if (rand < 0.65) {
+          } else if (rand < 0.62) {
+            // Heavy cross/kick
             this.opponent.playDropkick(() => this.resolveHit(this.opponent, this.player, 'kick'));
-          } else if (rand < 0.78) {
-            // Try grapple
+          } else if (rand < 0.72) {
+            // Grapple uppercut slam
             this.opponent.playGrapple(() => this.resolveGrapple(this.opponent, this.player));
+          } else if (rand < 0.88) {
+            // Step back defensively to bait player
+            this.opponent.state = 'walking';
+            this.opponent.velocity.x = -this.opponent.direction * 1.8;
           } else {
             this.opponent.state = 'idle';
           }
         } else {
-          // Hard AI
-          if (this.player.state === 'blocking') {
-            // If player blocks, instantly try to grapple (break block!)
-            if (rand < 0.8) {
-              this.opponent.playGrapple(() => this.resolveGrapple(this.opponent, this.player));
-            } else {
-              this.opponent.playPunch(() => this.resolveHit(this.opponent, this.player, 'punch'));
-            }
+          // Hard: Hyper-realistic aggressive combinations and counter-punching
+          if (rand < 0.42) {
+            // Snapping jab combo
+            this.opponent.playPunch(() => {
+              this.resolveHit(this.opponent, this.player, 'punch');
+              // Immediate double-jab follow up (55% chance)
+              if (Math.random() < 0.55 && this.opponent.state !== 'stunned') {
+                setTimeout(() => {
+                  if (this.opponent.state === 'idle' || this.opponent.state === 'walking') {
+                    this.opponent.playPunch(() => this.resolveHit(this.opponent, this.player, 'punch'));
+                  }
+                }, 200);
+              }
+            });
+          } else if (rand < 0.75) {
+            // Heavy cross strike
+            this.opponent.playDropkick(() => this.resolveHit(this.opponent, this.player, 'kick'));
+          } else if (rand < 0.9) {
+            // Grapple
+            this.opponent.playGrapple(() => this.resolveGrapple(this.opponent, this.player));
           } else {
-            // Highly aggressive combo attacks
-            if (rand < 0.45) {
-              this.opponent.playPunch(() => this.resolveHit(this.opponent, this.player, 'punch'));
-            } else if (rand < 0.8) {
-              this.opponent.playDropkick(() => this.resolveHit(this.opponent, this.player, 'kick'));
-            } else {
-              this.opponent.playGrapple(() => this.resolveGrapple(this.opponent, this.player));
-            }
+            // Counter-punch bait: step-back, block
+            this.opponent.state = 'walking';
+            this.opponent.velocity.x = -this.opponent.direction * 2.0;
           }
         }
       }
