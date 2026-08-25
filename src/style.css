@@ -1107,3 +1107,33 @@ kbd.key-active {
 .camera-toggle-btn:active {
   transform: scale(0.95);
 }
+
+/* Character Selection Card Lock Overlay styles */
+.char-card.locked {
+  position: relative;
+  opacity: 0.6;
+  filter: grayscale(0.65);
+  cursor: not-allowed;
+  border-color: rgba(255, 51, 51, 0.25) !important;
+}
+.char-card.locked:hover {
+  border-color: rgba(255, 51, 51, 0.45) !important;
+  box-shadow: 0 0 15px rgba(255, 51, 51, 0.2) !important;
+  transform: none !important;
+}
+.card-lock-badge {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: linear-gradient(135deg, #ff3333 0%, #990000 100%);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  border-radius: 20px;
+  padding: 4px 10px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  z-index: 10;
+}

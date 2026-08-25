@@ -54,11 +54,12 @@ export class UIManager {
       backToMenu: document.getElementById('btn-back-to-menu'),
       launchMatch: document.getElementById('btn-launch-match'),
       rematch: document.getElementById('btn-rematch'),
-      returnMenu: document.getElementById('btn-return-menu')
+      returnMenu: document.getElementById('btn-return-menu'),
+      fightSomeone: document.getElementById('btn-fight-someone')
     };
 
     // Selection properties
-    this.selectedWrestler = 'mike_tyson';
+    this.selectedWrestler = 'muhammad_ali';
     this.selectedDifficulty = 1;
 
     this.setupEventListeners();
@@ -77,6 +78,38 @@ export class UIManager {
   updateCareerProgress() {
     const totalPoints = this.game.careerPoints;
     document.getElementById('career-points-display').textContent = totalPoints.toLocaleString('en-US', { minimumIntegerDigits: 6 });
+
+    // Lock/Unlock Mike Tyson (Requires 10,000 Points)
+    const tysonCard = document.getElementById('card-mike_tyson');
+    const tysonBadge = document.getElementById('tyson-lock-badge');
+    
+    if (tysonCard) {
+      if (totalPoints < 10000) {
+        tysonCard.classList.add('locked');
+        if (!tysonBadge) {
+          const badge = document.createElement('div');
+          badge.id = 'tyson-lock-badge';
+          badge.className = 'card-lock-badge';
+          badge.textContent = '🔒 LOCK: 10,000 PTS';
+          tysonCard.appendChild(badge);
+        }
+        
+        // If Tyson was active/selected, shift active selection to Ali
+        if (tysonCard.classList.contains('active')) {
+          tysonCard.classList.remove('active');
+          const aliCard = document.getElementById('card-muhammad_ali');
+          if (aliCard) {
+            aliCard.classList.add('active');
+            this.selectedWrestler = 'muhammad_ali';
+          }
+        }
+      } else {
+        tysonCard.classList.remove('locked');
+        if (tysonBadge) {
+          tysonBadge.remove();
+        }
+      }
+    }
 
     // Lock/Unlock Difficulty levels
     const btnLvl2 = document.getElementById('diff-2');
@@ -121,6 +154,11 @@ export class UIManager {
     const cards = document.querySelectorAll('.char-card');
     cards.forEach((card) => {
       card.addEventListener('click', () => {
+        if (card.classList.contains('locked')) {
+          soundManagerInstance.playClick(150, 0.15); // buzzer error click
+          this.triggerButtonShake(card);
+          return;
+        }
         soundManagerInstance.playClick(440, 0.08);
         cards.forEach((c) => c.classList.remove('active'));
         card.classList.add('active');
@@ -172,6 +210,13 @@ export class UIManager {
       soundManagerInstance.playClick(220, 0.1);
       this.updateCareerProgress();
       this.showScreen('menu');
+      soundManagerInstance.stopAmbientNoise();
+    });
+
+    this.buttons.fightSomeone.addEventListener('click', () => {
+      soundManagerInstance.playClick(440, 0.08);
+      this.updateCareerProgress();
+      this.showScreen('select');
       soundManagerInstance.stopAmbientNoise();
     });
 

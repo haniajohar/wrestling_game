@@ -197,7 +197,13 @@ export class CombatSystem {
       const multiplier = Math.min(5, Math.floor(attacker.comboCount / 3) + 1);
       if (attacker.isPlayer) this.ui.updateCombo(attacker.comboCount);
 
-      const finalDmg = baseDmg * (1 + (multiplier - 1) * 0.15);
+      let finalDmg = baseDmg * (1 + (multiplier - 1) * 0.15);
+      if (attacker === this.opponent) {
+        const diff = this.game.activeDifficulty;
+        const diffDmgMult = diff === 3 ? 1.6 : (diff === 2 ? 1.25 : 1.0);
+        finalDmg *= diffDmgMult;
+      }
+      
       const remainingHealth = defender.takeDamage(Math.round(finalDmg));
       this.ui.updateHealthBars(this.player.health, this.opponent.health);
 
@@ -275,8 +281,13 @@ export class CombatSystem {
         this.game.setTimeScale(1.0);
         
         // Damage opponent
-        const finalDmg = attacker.def.combat.specialDamage;
-        defender.takeDamage(finalDmg);
+        let finalDmg = attacker.def.combat.specialDamage;
+        if (attacker === this.opponent) {
+          const diff = this.game.activeDifficulty;
+          const diffDmgMult = diff === 3 ? 1.65 : (diff === 2 ? 1.3 : 1.0);
+          finalDmg *= diffDmgMult;
+        }
+        defender.takeDamage(Math.round(finalDmg));
         this.ui.updateHealthBars(this.player.health, this.opponent.health);
         
         // Flash screen
