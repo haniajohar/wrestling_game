@@ -240,6 +240,30 @@ export class Arena {
     const seatGeom = new THREE.BoxGeometry(0.42, 0.08, 0.42);
     const seatMat = new THREE.MeshStandardMaterial({ color: '#161925', roughness: 0.9 });
 
+    // Dynamic sign texture generator
+    const drawSignTexture = (text) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 128;
+      canvas.height = 64;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#161925';
+      ctx.fillRect(0, 0, 128, 64);
+      ctx.strokeStyle = Math.random() < 0.5 ? '#00f0ff' : '#ffd700';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(2, 2, 124, 60);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 20px "Orbitron", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = ctx.strokeStyle;
+      ctx.shadowBlur = 4;
+      ctx.fillText(text, 64, 32);
+      const tex = new THREE.CanvasTexture(canvas);
+      return tex;
+    };
+
+    const slogans = ["GO ALI!", "TYSON KO", "ROCKY!", "FIGHT!", "10/10", "BOOM!", "SMASH!"];
+
     // Shirt colors for variety
     const colors = ['#3366cc', '#dc3912', '#109618', '#990099', '#3b3eac', '#0099c6', '#dd4477', '#66aa00', '#b82e2e', '#316395'];
     const skinColors = ['#ffdbac', '#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#ffad60'];
@@ -337,7 +361,33 @@ export class Arena {
             bobSpeed: 3 + Math.random() * 4,
             leftArm: leftArm,
             rightArm: rightArm,
+            sign: null
           };
+
+          // Attach placard sign (22% chance)
+          if (Math.random() < 0.22) {
+            const txt = slogans[Math.floor(Math.random() * slogans.length)];
+            const signTex = drawSignTexture(txt);
+            const signGeom = new THREE.BoxGeometry(0.5, 0.3, 0.02);
+            const signMat = new THREE.MeshStandardMaterial({
+              map: signTex,
+              roughness: 0.5,
+              metalness: 0.1
+            });
+            const signMesh = new THREE.Mesh(signGeom, signMat);
+            
+            // Stick
+            const stickGeom = new THREE.CylinderGeometry(0.012, 0.012, 0.35, 6);
+            const stickMat = new THREE.MeshStandardMaterial({ color: '#8d5524', roughness: 0.8 });
+            const stick = new THREE.Mesh(stickGeom, stickMat);
+            stick.position.y = -0.2;
+            signMesh.add(stick);
+            
+            // Position above head
+            signMesh.position.set(0, 0.62, 0.05);
+            spec.add(signMesh);
+            spec.userData.sign = signMesh;
+          }
 
           this.spectatorGroup.add(spec);
           this.spectators.push(spec);
@@ -396,12 +446,24 @@ export class Arena {
         // Hands up
         u.leftArm.rotation.z = Math.PI - 0.4 + Math.sin(time * 20) * 0.15;
         u.rightArm.rotation.z = -Math.PI + 0.4 - Math.sin(time * 20) * 0.15;
+        
+        // Shake signs
+        if (u.sign) {
+          u.sign.rotation.z = Math.sin(time * 25) * 0.15;
+          u.sign.rotation.x = Math.cos(time * 15) * 0.08;
+        }
       } else {
         // Idle ambient bobbing
         spec.position.y = u.baseY + Math.sin(time * u.bobSpeed + u.bobOffset) * 0.012;
         // Rest arms
         u.leftArm.rotation.z = Math.PI / 6;
         u.rightArm.rotation.z = -Math.PI / 6;
+        
+        // Idle signs sway
+        if (u.sign) {
+          u.sign.rotation.z = Math.sin(time * 2) * 0.03;
+          u.sign.rotation.x = 0;
+        }
       }
     });
 

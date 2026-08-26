@@ -17,6 +17,7 @@
     <!-- Post-Processing & Special FX Canvas/Overlay -->
     <div id="screen-flash" class="hidden"></div>
     <div id="damage-vignette" class="hidden"></div>
+    <div id="focus-vignette" class="hidden"></div>
 
     <!-- UI Overlay Layer -->
     <main id="ui-container">
@@ -210,6 +211,15 @@
 
       <!-- IN-GAME HUD -->
       <section id="game-hud" class="ui-screen hidden">
+        <!-- Interactive Trainer Shoutout Popup -->
+        <div id="trainer-popup" class="trainer-popup hidden">
+          <div class="trainer-avatar">👴</div>
+          <div class="trainer-speech-box">
+            <span class="trainer-name">COACH MICKEY</span>
+            <p id="trainer-text">Protect your chin, kid! Keep your guard up!</p>
+          </div>
+        </div>
+
         <!-- Top Health Bar Wrapper -->
         <header class="hud-top">
           <!-- Player Health -->

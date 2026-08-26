@@ -426,6 +426,20 @@ export class Fighter {
         node.receiveShadow = true;
       }
     });
+
+    this.armorMat = armorMat;
+  }
+
+  setGloveGlow(active) {
+    if (this.armorMat) {
+      if (active) {
+        this.armorMat.emissive = new THREE.Color('#00f0ff');
+        this.armorMat.emissiveIntensity = 3.5;
+      } else {
+        this.armorMat.emissive = new THREE.Color('#000000');
+        this.armorMat.emissiveIntensity = 0;
+      }
+    }
   }
 
   resetJoints() {

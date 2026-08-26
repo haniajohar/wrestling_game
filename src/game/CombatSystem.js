@@ -44,6 +44,10 @@ export class CombatSystem {
     this.mashProgress = 0;
     this.mashDecay = 15; // amount of progress lost per second
     this.crowdChantTimer = 0;
+    
+    // Interactive Focus Mode & Trainer speech state flags
+    this.focusModeActive = false;
+    this.lowHealthWarned = false;
 
     this.setupInput();
   }
@@ -172,20 +176,25 @@ export class CombatSystem {
         attacker.comboCount = 0;
         this.ui.updateCombo(0);
         
-          // Block reaction visual (slight spark)
-          this.spawnPointPopup("BLOCKED!", defender.position.clone().add(new THREE.Vector3(0, 1.2, 0)), false);
-          soundManagerInstance.playBlock();
+        // Block reaction visual (slight spark)
+        this.spawnPointPopup("BLOCKED!", defender.position.clone().add(new THREE.Vector3(0, 1.2, 0)), false);
+        soundManagerInstance.playBlock();
+        
+        // Counter check: if player blocks AI within a small window
+        if (attacker === this.opponent && this.keys.i && (Date.now() - this.playerLastAttackTime < 250)) {
+          // Trigger Counter!
+          this.triggerCounter(defender, attacker);
+        } else {
+          // standard low block damage
+          const blockDmg = Math.round(attacker.def.combat[`${attackType}Damage`] * 0.2);
+          defender.takeDamage(blockDmg);
+          this.ui.updateHealthBars(this.player.health, this.opponent.health);
           
-          // Counter check: if player blocks AI within a small window
-          if (attacker === this.opponent && this.keys.i && (Date.now() - this.playerLastAttackTime < 250)) {
-            // Trigger Counter!
-            this.triggerCounter(defender, attacker);
-          } else {
-            // standard low block damage
-            const blockDmg = Math.round(attacker.def.combat[`${attackType}Damage`] * 0.2);
-            defender.takeDamage(blockDmg);
-            this.ui.updateHealthBars(this.player.health, this.opponent.health);
+          // Trainer feedback on blocking
+          if (defender.isPlayer && Math.random() < 0.25) {
+            this.ui.showTrainerSpeech("Great defense! Catch him on the counter!", "👴");
           }
+        }
         return;
       }
 
@@ -204,8 +213,22 @@ export class CombatSystem {
         finalDmg *= diffDmgMult;
       }
       
+      // Focus Mode damage multiplier (1.8x damage!)
+      if (attacker.isPlayer && this.focusModeActive) {
+        finalDmg *= 1.8;
+      }
+      
       const remainingHealth = defender.takeDamage(Math.round(finalDmg));
       this.ui.updateHealthBars(this.player.health, this.opponent.health);
+
+      // Low health coach warning
+      if (defender.isPlayer) {
+        const healthPercent = defender.health;
+        if (healthPercent < 35 && !this.lowHealthWarned) {
+          this.lowHealthWarned = true;
+          this.ui.showTrainerSpeech("You're taking a beating, kid! Keep your Block (I) up!", "👴");
+        }
+      }
 
       // Sound play and crowd cheer
       if (attackType === 'punch') {
@@ -243,12 +266,22 @@ export class CombatSystem {
 
       // Points popup
       if (attacker.isPlayer) {
-        const ptValue = Math.round(baseDmg * 15 * multiplier);
+        let ptValue = Math.round(baseDmg * 15 * multiplier);
+        if (this.focusModeActive) ptValue *= 2;
         this.game.awardMatchPoints(ptValue);
         
-        const popupText = `${attackType.toUpperCase()} +${ptValue}`;
+        let popupText = `${attackType.toUpperCase()} +${ptValue}`;
+        if (this.focusModeActive) popupText = `🔥 FOCUS ${attackType.toUpperCase()} +${ptValue}`;
+        
         const popupPos = defender.position.clone().add(new THREE.Vector3(0, 1.2, 0));
-        this.spawnPointPopup(popupText, popupPos, multiplier > 1);
+        this.spawnPointPopup(popupText, popupPos, multiplier > 1 || this.focusModeActive);
+
+        // Coach combo milestones
+        if (attacker.comboCount === 3) {
+          this.ui.showTrainerSpeech("Nice combination! Keep the pressure on!", "👴");
+        } else if (attacker.comboCount === 6) {
+          this.triggerFocusMode();
+        }
       }
     } else {
       // Whiff attack resets combo
@@ -318,6 +351,9 @@ export class CombatSystem {
     this.spawnPointPopup("COUNTER STUN! +300", opponentAI.position.clone().add(new THREE.Vector3(0, 1.2, 0)), true);
     this.game.awardMatchPoints(300);
     
+    // Coach speech tips
+    this.ui.showTrainerSpeech("COUNTER STUN! Now throw the heavy cross (K)!", "👴");
+
     // Sound/shake effects
     soundManagerInstance.playCounter();
     if (this.game.arena) this.game.arena.triggerCheer(1.1);
@@ -336,6 +372,12 @@ export class CombatSystem {
     att.playStandUp();
     
     this.spawnPointPopup("KICK OUT!", def.position.clone().add(new THREE.Vector3(0, 1.2, 0)), true);
+
+    if (def.isPlayer) {
+      this.ui.showTrainerSpeech("Great kickout! Back on your feet, kid!", "👴");
+    } else {
+      this.ui.showTrainerSpeech("No! He kicked out! Stay aggressive!", "👴");
+    }
   }
 
   // Pinning engine
@@ -356,10 +398,12 @@ export class CombatSystem {
     if (defender.isPlayer) {
       this.ui.showPinPrompt("MASH SPACE TO KICK OUT!");
       this.ui.updateMashMeter(0);
+      this.ui.showTrainerSpeech("GET UP CHAMP! MASH SPACEBAR QUICK!", "👴");
     } else {
       // Player pins AI: show prompt warning player to watch the count
-      this.ui.showPinPrompt("PINNING AI OPPONENT...");
+      this.ui.showPinPrompt("PINNING CONTENDER...");
       this.ui.updateMashMeter(100); // hide the bar, just show text
+      this.ui.showTrainerSpeech("KEEP HIM DOWN! HOLD HIM CHAMP!", "👴");
     }
   }
 
@@ -688,5 +732,36 @@ export class CombatSystem {
       (Math.random() * 2 - 1) * 3.5
     );
     this.spawnPointPopup(chantText, randomOffset, true);
+  }
+
+  triggerFocusMode() {
+    this.focusModeActive = true;
+    this.ui.setFocusVignette(true);
+    
+    // Coach speech shoutout!
+    this.ui.showTrainerSpeech("🔥 FOCUS MODE ACTIVE! SLAM HIM NOW!", "👴");
+    
+    // Make player's gloves glow cyan!
+    this.player.setGloveGlow(true);
+
+    // Slow down timescale (bullet-time focus!)
+    this.game.setTimeScale(0.45);
+    
+    // Play counter charging hum sound
+    soundManagerInstance.playCounter();
+    if (this.game.arena) this.game.arena.triggerCheer(1.4);
+    soundManagerInstance.playCrowdRoar(1.3);
+    
+    // End Focus Mode after 2.0 seconds
+    setTimeout(() => {
+      this.focusModeActive = false;
+      this.ui.setFocusVignette(false);
+      this.player.setGloveGlow(false);
+      
+      // Restore timescale if not currently in a cinematic slam
+      if (this.player.state !== 'slamming' && this.opponent.state !== 'slamming') {
+        this.game.setTimeScale(1.0);
+      }
+    }, 2000);
   }
 }

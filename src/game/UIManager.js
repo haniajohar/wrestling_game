@@ -34,7 +34,10 @@ export class UIManager {
       pinMessage: document.getElementById('pin-message'),
       mashFill: document.getElementById('mash-fill'),
       popupContainer: document.getElementById('points-popup-container'),
-      controlsHelper: document.querySelector('.hud-controls-helper')
+      controlsHelper: document.querySelector('.hud-controls-helper'),
+      trainerPopup: document.getElementById('trainer-popup'),
+      trainerText: document.getElementById('trainer-text'),
+      focusVignette: document.getElementById('focus-vignette')
     };
 
     // Results Screen Elements
@@ -251,6 +254,31 @@ export class UIManager {
     }
   }
 
+  showTrainerSpeech(text, avatar = "👴") {
+    if (!this.hud.trainerPopup) return;
+    
+    if (this.trainerTimer) clearTimeout(this.trainerTimer);
+
+    const avatarEl = this.hud.trainerPopup.querySelector('.trainer-avatar');
+    if (avatarEl) avatarEl.textContent = avatar;
+    this.hud.trainerText.textContent = text;
+
+    this.hud.trainerPopup.classList.remove('hidden');
+
+    this.trainerTimer = setTimeout(() => {
+      this.hud.trainerPopup.classList.add('hidden');
+    }, 3500);
+  }
+
+  setFocusVignette(active) {
+    if (!this.hud.focusVignette) return;
+    if (active) {
+      this.hud.focusVignette.classList.remove('hidden');
+    } else {
+      this.hud.focusVignette.classList.add('hidden');
+    }
+  }
+
   // HUD and Match Updates
   setupMatchHUD(pName, oppName, levelText) {
     this.hud.playerLabel.textContent = pName;
@@ -264,10 +292,14 @@ export class UIManager {
     this.hideRefCountScreen();
     this.hud.popupContainer.innerHTML = '';
     
+    if (this.hud.trainerPopup) this.hud.trainerPopup.classList.add('hidden');
+    this.setFocusVignette(false);
+
     // Play match start bell
     setTimeout(() => {
       soundManagerInstance.playBell();
-    }, 400);
+      this.showTrainerSpeech("Work that jab, kid! Stick and move!", "👴");
+    }, 600);
   }
 
   updateHealthBars(pHealthPercent, oppHealthPercent) {
