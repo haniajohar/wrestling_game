@@ -161,12 +161,25 @@ export class Fighter {
       clearcoat: 0.5,
     });
 
-    const armorMat = new THREE.MeshPhysicalMaterial({
-      map: gloveTex,
-      color: new THREE.Color(visuals.armorColor),
-      roughness: visuals.armorRoughness || 0.2,
-      metalness: visuals.armorMetalness || 0.05,
-      clearcoat: 0.4,
+    const wristMat = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color(visuals.wristColor || visuals.armorColor || '#111111'),
+      roughness: 0.6,
+      metalness: 0.05,
+      clearcoat: 0.2,
+    });
+
+    const elbowPadMat = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color(visuals.elbowColor || '#111111'),
+      roughness: 0.5,
+      metalness: 0.1,
+      clearcoat: 0.3,
+    });
+
+    const kneePadMat = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color(visuals.kneeColor || '#111111'),
+      roughness: 0.45,
+      metalness: 0.1,
+      clearcoat: 0.3,
     });
 
     const hairMat = new THREE.MeshPhysicalMaterial({
@@ -174,15 +187,6 @@ export class Fighter {
       roughness: 0.8,
       metalness: 0.1,
     });
-
-    let emissiveMat = null;
-    if (visuals.emissiveAccent !== '#000000') {
-      emissiveMat = new THREE.MeshStandardMaterial({
-        color: new THREE.Color(visuals.emissiveAccent),
-        emissive: new THREE.Color(visuals.emissiveAccent),
-        emissiveIntensity: 2.0,
-      });
-    }
 
     // Geometries
     const headGeom = new THREE.SphereGeometry(0.3, 16, 16);
@@ -193,11 +197,14 @@ export class Fighter {
     const shoulderGeom = new THREE.SphereGeometry(0.16, 12, 12);
     const upperArmGeom = new THREE.CylinderGeometry(0.13, 0.11, 0.55, 12);
     const elbowJointGeom = new THREE.SphereGeometry(0.11, 10, 10);
+    const elbowPadGeom = new THREE.CylinderGeometry(0.145, 0.135, 0.22, 12); // Wrestling Elbow Pad
     const forearmGeom = new THREE.CylinderGeometry(0.11, 0.09, 0.5, 12);
-    const handGeom = new THREE.SphereGeometry(0.18, 16, 16); // Larger Boxing Gloves
+    const handGeom = new THREE.BoxGeometry(0.12, 0.15, 0.12); // Taped wrestling fist
+    const wristbandGeom = new THREE.CylinderGeometry(0.125, 0.125, 0.18, 12); // Wrestling Wristband
     const hipJointGeom = new THREE.SphereGeometry(0.15, 12, 12);
     const thighGeom = new THREE.CylinderGeometry(0.20, 0.16, 0.75, 12);
     const kneeJointGeom = new THREE.SphereGeometry(0.14, 10, 10);
+    const kneePadGeom = new THREE.CylinderGeometry(0.19, 0.17, 0.26, 12); // Wrestling Knee Pad
     const shinGeom = new THREE.CylinderGeometry(0.16, 0.13, 0.7, 12);
     const footGeom = new THREE.BoxGeometry(0.22, 0.14, 0.45);
 
@@ -225,17 +232,17 @@ export class Fighter {
 
     // Chest
     const chestMesh = new THREE.Mesh(chestGeom, skinMat);
-    chestMesh.position.y = 0.55;
+    chestMesh.position.y = 0.5;
     chestMesh.castShadow = true;
     chestMesh.receiveShadow = true;
     abdomenMesh.add(chestMesh);
     this.joints.chest = chestMesh;
 
-    // Torso Plane
+    // Torso Front Photo Plate
     this.torsoMesh = null;
     if (visuals.bodyTexturePath) {
       const bodyTex = loadTransparentTexture(visuals.bodyTexturePath);
-      const torsoGeom = new THREE.PlaneGeometry(1.05, 1.35);
+      const torsoGeom = new THREE.PlaneGeometry(1.0, 1.25);
       const torsoMat = new THREE.MeshPhysicalMaterial({
         map: bodyTex,
         transparent: true,
@@ -279,23 +286,35 @@ export class Fighter {
     }
 
     // Chest/Abdomen Accessories
-    if (this.def.id === 'mike_tyson') {
-      const waistband = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.08, 12), armorMat);
+    if (this.def.id === 'john_cena') {
+      const chainGeom = new THREE.TorusGeometry(0.24, 0.012, 8, 24);
+      const chainMat = new THREE.MeshStandardMaterial({ color: '#c0c0c0', metalness: 0.9, roughness: 0.2 });
+      const chain = new THREE.Mesh(chainGeom, chainMat);
+      chain.position.set(0, 0.25, 0.12);
+      chain.rotation.x = Math.PI / 3;
+      chestMesh.add(chain);
+
+      // Cenation belt buckle
+      const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.12, 0.06), wristMat);
+      buckle.position.set(0, -0.05, 0.36);
+      this.joints.pelvis.add(buckle);
+    } else if (this.def.id === 'the_rock') {
+      const chainGeom = new THREE.TorusGeometry(0.26, 0.014, 8, 24);
+      const chainMat = new THREE.MeshStandardMaterial({ color: '#ffd700', metalness: 0.85, roughness: 0.25 });
+      const chain = new THREE.Mesh(chainGeom, chainMat);
+      chain.position.set(0, 0.26, 0.14);
+      chain.rotation.x = Math.PI / 3;
+      chestMesh.add(chain);
+
+      const waistband = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.08, 12), tightsMat);
       this.joints.pelvis.add(waistband);
-    } else if (this.def.id === 'muhammad_ali') {
-      const stripeL = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.4, 0.36), bootsMat); 
-      stripeL.position.set(0.32, -0.1, 0);
-      this.joints.pelvis.add(stripeL);
-      const stripeR = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.4, 0.36), bootsMat);
-      stripeR.position.set(-0.32, -0.1, 0);
-      this.joints.pelvis.add(stripeR);
-    } else if (this.def.id === 'rocky_balboa') {
-      const stripeL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.4, 0.38), armorMat); // red stripes
-      stripeL.position.set(0.3, -0.1, 0);
-      this.joints.pelvis.add(stripeL);
-      const stripeR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.4, 0.38), armorMat);
-      stripeR.position.set(-0.3, -0.1, 0);
-      this.joints.pelvis.add(stripeR);
+    } else if (this.def.id === 'roman_reigns') {
+      const leiGeom = new THREE.TorusGeometry(0.28, 0.025, 8, 24);
+      const leiMat = new THREE.MeshStandardMaterial({ color: '#dd1111', roughness: 0.6 });
+      const lei = new THREE.Mesh(leiGeom, leiMat);
+      lei.position.set(0, 0.22, 0.15);
+      lei.rotation.x = Math.PI / 3.2;
+      chestMesh.add(lei);
     }
 
     // ARMS & SHOULDERS (Hierarchical)
@@ -324,6 +343,18 @@ export class Fighter {
       const elbowMesh = new THREE.Mesh(elbowJointGeom, skinMat);
       elbowJoint.add(elbowMesh);
 
+      // Wrestling Elbow Pad!
+      const elbowPad = new THREE.Mesh(elbowPadGeom, elbowPadMat);
+      elbowPad.castShadow = true;
+      elbowJoint.add(elbowPad);
+
+      // John Cena bicep armband on left arm
+      if (isLeft && this.def.id === 'john_cena') {
+        const bicepBand = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.135, 0.14, 12), wristMat);
+        bicepBand.position.y = -0.12;
+        upperArm.add(bicepBand);
+      }
+
       const forearm = new THREE.Mesh(forearmGeom, skinMat);
       forearm.position.y = -0.25;
       forearm.castShadow = true;
@@ -335,17 +366,16 @@ export class Fighter {
       handGroup.position.y = -0.25;
       forearm.add(handGroup);
 
-      const handMesh = new THREE.Mesh(handGeom, armorMat); // Glove/Fist
+      // Taped wrestling fist / hand
+      const handMesh = new THREE.Mesh(handGeom, skinMat);
       handMesh.castShadow = true;
       handGroup.add(handMesh);
 
-      // Boxer tape wraps around wrists
-      let tapeMat = bootsMat; 
-      if (this.def.id === 'rocky_balboa') tapeMat = armorMat; // Red tape for Rocky!
-
-      const tape = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.15, 10), tapeMat);
-      tape.position.y = 0.05;
-      handGroup.add(tape);
+      // Prominent wrestling wristband / wrist tape
+      const wristband = new THREE.Mesh(wristbandGeom, wristMat);
+      wristband.position.y = 0.06;
+      wristband.castShadow = true;
+      handGroup.add(wristband);
 
       return { shoulderJoint, elbowJoint, handGroup };
     };
@@ -382,8 +412,13 @@ export class Fighter {
       kneeJoint.position.y = -0.35;
       thigh.add(kneeJoint);
 
-      const kneeMesh = new THREE.Mesh(kneeJointGeom, bootsMat); // Knee pad
+      const kneeMesh = new THREE.Mesh(kneeJointGeom, bootsMat);
       kneeJoint.add(kneeMesh);
+
+      // Prominent wrestling knee pad!
+      const kneePad = new THREE.Mesh(kneePadGeom, kneePadMat);
+      kneePad.castShadow = true;
+      kneeJoint.add(kneePad);
 
       const shin = new THREE.Mesh(shinGeom, skinMat);
       shin.position.y = -0.3;
@@ -391,9 +426,10 @@ export class Fighter {
       shin.receiveShadow = true;
       kneeJoint.add(shin);
 
-      // Boot mesh wrapping lower shin
-      const boot = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.14, 0.5, 12), bootsMat);
+      // Wrestling boot wrapping lower shin
+      const boot = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.15, 0.52, 12), bootsMat);
       boot.position.y = -0.1;
+      boot.castShadow = true;
       shin.add(boot);
 
       // Ankle joint / Foot
@@ -427,17 +463,18 @@ export class Fighter {
       }
     });
 
-    this.armorMat = armorMat;
+    this.armorMat = wristMat;
+    this.wristMat = wristMat;
   }
 
   setGloveGlow(active) {
-    if (this.armorMat) {
+    if (this.wristMat) {
       if (active) {
-        this.armorMat.emissive = new THREE.Color('#00f0ff');
-        this.armorMat.emissiveIntensity = 3.5;
+        this.wristMat.emissive = new THREE.Color('#00f0ff');
+        this.wristMat.emissiveIntensity = 3.5;
       } else {
-        this.armorMat.emissive = new THREE.Color('#000000');
-        this.armorMat.emissiveIntensity = 0;
+        this.wristMat.emissive = new THREE.Color('#000000');
+        this.wristMat.emissiveIntensity = 0;
       }
     }
   }
@@ -445,14 +482,14 @@ export class Fighter {
   resetJoints() {
     const side = this.direction; // 1 facing right, -1 facing left
     
-    // Twist pelvis and chest slightly to present a shoulder-forward target
-    this.joints.pelvis.rotation.set(0, -side * 0.35, 0);
+    // Stalking wrestling posture: chest broad, shoulders forward
+    this.joints.pelvis.rotation.set(0, -side * 0.25, 0);
     this.joints.abdomen.rotation.set(0, 0, 0);
-    this.joints.chest.rotation.set(0.15, -side * 0.15, 0); // lean forward
+    this.joints.chest.rotation.set(0.12, -side * 0.12, 0); // coiled forward
     this.joints.neck.rotation.set(0, 0, 0);
     
-    // Look forward at opponent, chin tucked
-    this.joints.head.rotation.set(-0.06, side * 0.35, 0);
+    // Look fiercely at opponent
+    this.joints.head.rotation.set(-0.04, side * 0.25, 0);
     
     // Dynamically align the 2D photo plates to face the screen/camera
     if (this.faceMesh) {
@@ -464,38 +501,36 @@ export class Fighter {
       this.torsoMesh.rotation.y = side * 0.6;
     }
     
-    // Guard Hands (Lead hand is forward, Rear hand tucked guarding chin)
+    // Wrestling Grapple-Ready Stance (hands forward, elbows bent, poised to grapple or strike)
     const isLeadLeft = (side === 1); 
     if (isLeadLeft) {
-      // Left arm lead (orthodox)
-      this.joints.leftShoulder.rotation.set(0.9, 0.2, 0.2);
-      this.joints.leftElbow.rotation.set(-1.1, 0.2, 0);
-      this.joints.leftHand.rotation.set(0, 0, 0);
+      // Left arm poised forward for collar-tie
+      this.joints.leftShoulder.rotation.set(0.65, 0.35, 0.3);
+      this.joints.leftElbow.rotation.set(-0.85, 0.15, 0);
+      this.joints.leftHand.rotation.set(0.2, 0.1, 0);
       
-      // Right arm rear guard chin
-      this.joints.rightShoulder.rotation.set(0.7, -0.3, -0.15);
-      this.joints.rightElbow.rotation.set(-1.8, 0, 0);
-      this.joints.rightHand.rotation.set(0, 0, 0);
+      // Right arm cocked ready for strike/slam
+      this.joints.rightShoulder.rotation.set(0.55, -0.35, -0.25);
+      this.joints.rightElbow.rotation.set(-1.15, -0.1, 0);
+      this.joints.rightHand.rotation.set(0.1, -0.1, 0);
     } else {
-      // Right arm lead (southpaw)
-      this.joints.rightShoulder.rotation.set(0.9, -0.2, -0.2);
-      this.joints.rightElbow.rotation.set(-1.1, -0.2, 0);
-      this.joints.rightHand.rotation.set(0, 0, 0);
+      this.joints.rightShoulder.rotation.set(0.65, -0.35, -0.3);
+      this.joints.rightElbow.rotation.set(-0.85, -0.15, 0);
+      this.joints.rightHand.rotation.set(0.2, -0.1, 0);
       
-      // Left arm rear guard chin
-      this.joints.leftShoulder.rotation.set(0.7, 0.3, 0.15);
-      this.joints.leftElbow.rotation.set(-1.8, 0, 0);
-      this.joints.leftHand.rotation.set(0, 0, 0);
+      this.joints.leftShoulder.rotation.set(0.55, 0.35, 0.25);
+      this.joints.leftElbow.rotation.set(-1.15, 0.1, 0);
+      this.joints.leftHand.rotation.set(0.1, 0.1, 0);
     }
 
-    // Legs bent slightly in athletic stance
-    this.joints.leftHip.rotation.set(-0.15, 0, 0.05);
-    this.joints.leftKnee.rotation.set(0.25, 0, 0);
-    this.joints.leftFoot.rotation.set(-0.1, 0, 0);
+    // Wide wrestling stance, knees bent for leverage and takedown defense
+    this.joints.leftHip.rotation.set(-0.2, 0, 0.15);
+    this.joints.leftKnee.rotation.set(0.35, 0, 0);
+    this.joints.leftFoot.rotation.set(-0.15, 0, 0);
 
-    this.joints.rightHip.rotation.set(-0.15, 0, -0.05);
-    this.joints.rightKnee.rotation.set(0.25, 0, 0);
-    this.joints.rightFoot.rotation.set(-0.1, 0, 0);
+    this.joints.rightHip.rotation.set(-0.2, 0, -0.15);
+    this.joints.rightKnee.rotation.set(0.35, 0, 0);
+    this.joints.rightFoot.rotation.set(-0.15, 0, 0);
 
     this.modelGroup.rotation.y = this.direction * (Math.PI / 2);
   }
@@ -533,61 +568,61 @@ export class Fighter {
     // Friction
     this.velocity.x = THREE.MathUtils.lerp(this.velocity.x, 0, 0.15);
     
-    // Procedural Idle/Walk animation bobbing (if not playing actions)
+    // Procedural Wrestling Idle & Stalking Movement
     if (this.state === 'idle') {
       const speed = this.def.combat.speedMultiplier;
-      const time = Date.now() * 0.005 * speed;
+      const time = Date.now() * 0.004 * speed;
       
-      // Boxer rhythmic bounce
-      this.joints.pelvis.position.y = 1.35 + Math.sin(time * 2) * 0.03;
-      this.joints.pelvis.position.x = Math.sin(time) * 0.04; // slight sway
+      // Wrestler breathing and swaying
+      this.joints.pelvis.position.y = 1.35 + Math.sin(time * 2) * 0.02;
+      this.joints.pelvis.position.x = Math.sin(time) * 0.03;
       
-      // Head and chest bob and weave
-      this.joints.chest.rotation.z = Math.sin(time) * 0.06; // sway side
-      this.joints.chest.rotation.x = 0.15 + Math.abs(Math.sin(time * 2)) * 0.04; // deep head bob
+      // Torso swagger
+      this.joints.chest.rotation.z = Math.sin(time) * 0.04;
+      this.joints.chest.rotation.x = 0.12 + Math.sin(time * 2) * 0.02;
       
-      // Hands bounce slightly guarding
+      // Hands poised ready to collar tie or grapple
       const side = this.direction;
       if (side === 1) {
-        this.joints.leftShoulder.rotation.x = 0.9 + Math.sin(time * 2) * 0.05;
-        this.joints.rightShoulder.rotation.x = 0.7 + Math.cos(time * 2) * 0.04;
+        this.joints.leftShoulder.rotation.x = 0.65 + Math.sin(time * 2) * 0.05;
+        this.joints.rightShoulder.rotation.x = 0.55 + Math.cos(time * 2) * 0.04;
       } else {
-        this.joints.rightShoulder.rotation.x = 0.9 + Math.sin(time * 2) * 0.05;
-        this.joints.leftShoulder.rotation.x = 0.7 + Math.cos(time * 2) * 0.04;
+        this.joints.rightShoulder.rotation.x = 0.65 + Math.sin(time * 2) * 0.05;
+        this.joints.leftShoulder.rotation.x = 0.55 + Math.cos(time * 2) * 0.04;
       }
     } else if (this.state === 'walking') {
       const speed = this.def.combat.speedMultiplier;
-      const time = Date.now() * 0.012 * speed;
+      const time = Date.now() * 0.01 * speed;
       
-      // Boxer step-shuffle
-      this.joints.pelvis.position.y = 1.35 + Math.abs(Math.sin(time * 2)) * 0.03;
-      this.joints.pelvis.position.x = Math.sin(time) * 0.05;
+      // Powerful wrestling stalking gait
+      this.joints.pelvis.position.y = 1.35 + Math.abs(Math.sin(time * 2)) * 0.04;
+      this.joints.pelvis.position.x = Math.sin(time) * 0.06;
       
-      this.joints.leftHip.rotation.x = -0.15 + Math.sin(time) * 0.35;
-      this.joints.rightHip.rotation.x = -0.15 - Math.sin(time) * 0.35;
-      this.joints.leftKnee.rotation.x = 0.25 + Math.abs(Math.sin(time)) * 0.25;
-      this.joints.rightKnee.rotation.x = 0.25 + Math.abs(Math.cos(time)) * 0.25;
+      this.joints.leftHip.rotation.x = -0.2 + Math.sin(time) * 0.4;
+      this.joints.rightHip.rotation.x = -0.2 - Math.sin(time) * 0.4;
+      this.joints.leftKnee.rotation.x = 0.35 + Math.abs(Math.sin(time)) * 0.3;
+      this.joints.rightKnee.rotation.x = 0.35 + Math.abs(Math.cos(time)) * 0.3;
       
-      // Hands stay UP in guard while walking
+      // Arms pumping slightly ready for grapple
       const side = this.direction;
       if (side === 1) {
-        this.joints.leftShoulder.rotation.set(0.9 + Math.sin(time * 2) * 0.08, 0.2, 0.2);
-        this.joints.rightShoulder.rotation.set(0.7 + Math.cos(time * 2) * 0.06, -0.3, -0.15);
+        this.joints.leftShoulder.rotation.set(0.65 + Math.sin(time * 2) * 0.1, 0.35, 0.3);
+        this.joints.rightShoulder.rotation.set(0.55 + Math.cos(time * 2) * 0.08, -0.35, -0.25);
       } else {
-        this.joints.rightShoulder.rotation.set(0.9 + Math.sin(time * 2) * 0.08, -0.2, -0.2);
-        this.joints.leftShoulder.rotation.set(0.7 + Math.cos(time * 2) * 0.06, 0.3, 0.15);
+        this.joints.rightShoulder.rotation.set(0.65 + Math.sin(time * 2) * 0.1, -0.35, -0.3);
+        this.joints.leftShoulder.rotation.set(0.55 + Math.cos(time * 2) * 0.08, 0.35, 0.25);
       }
     }
   }
 
-  // Animation Actions
+  // Heavy Wrestling Forearm Strike / Knife-Edge Slap Chop
   playPunch(onContact) {
     if (this.state !== 'idle' && this.state !== 'walking') return;
     this.state = 'striking';
     
     const side = this.direction;
     const isOrthodox = (side === 1);
-    const t = 0.12 / this.def.combat.speedMultiplier;
+    const t = 0.14 / this.def.combat.speedMultiplier;
     
     const tl = gsap.timeline({
       onComplete: () => {
@@ -596,38 +631,35 @@ export class Fighter {
       }
     });
 
-    // Torso rotations on straight punch
-    tl.to(this.joints.pelvis.rotation, { y: -side * 0.1, duration: t }, 0);
-    tl.to(this.joints.chest.rotation, { y: side * 0.2, duration: t }, 0);
+    // Torso pivots and coils
+    tl.to(this.joints.pelvis.rotation, { y: -side * 0.2, duration: t * 0.5 }, 0);
+    tl.to(this.joints.chest.rotation, { y: side * 0.35, x: 0.2, duration: t * 0.5 }, 0);
     
-    // Lead arm extends out straight (Jab!)
+    // Wind up and deliver heavy forearm smash / knife-edge chop
     const leadShoulder = isOrthodox ? this.joints.leftShoulder : this.joints.rightShoulder;
     const leadElbow = isOrthodox ? this.joints.leftElbow : this.joints.rightElbow;
-    const leadYRot = isOrthodox ? 0.6 : -0.6;
+    const leadHand = isOrthodox ? this.joints.leftHand : this.joints.rightHand;
     
-    tl.to(leadShoulder.rotation, { x: 1.25, y: leadYRot, z: 0.1, duration: t }, 0);
-    tl.to(leadElbow.rotation, { x: -0.15, duration: t }, 0);
-    
-    // Rear hand guards cheeks tightly
-    const rearShoulder = isOrthodox ? this.joints.rightShoulder : this.joints.leftShoulder;
-    const rearElbow = isOrthodox ? this.joints.rightElbow : this.joints.leftElbow;
-    tl.to(rearShoulder.rotation, { x: 0.8, y: -side * 0.4, z: -side * 0.1, duration: t }, 0);
-    tl.to(rearElbow.rotation, { x: -1.9, duration: t }, 0);
+    // Swing forward with horizontal forearm chop
+    tl.to(leadShoulder.rotation, { x: 1.1, y: isOrthodox ? 0.7 : -0.7, z: 0.2, duration: t }, 0);
+    tl.to(leadElbow.rotation, { x: -0.4, duration: t }, 0);
+    tl.to(leadHand.rotation, { x: 0.3, z: 0.4, duration: t }, 0);
 
-    tl.call(() => { if (onContact) onContact(); }, null, t * 0.8);
+    tl.call(() => { if (onContact) onContact(); }, null, t * 0.75);
 
-    // Retract
-    tl.to(leadShoulder.rotation, { x: 0.9, y: isOrthodox ? 0.2 : -0.2, duration: t }, t);
-    tl.to(leadElbow.rotation, { x: -1.1, duration: t }, t);
+    // Retract back to wrestling stance
+    tl.to(leadShoulder.rotation, { x: 0.65, y: isOrthodox ? 0.35 : -0.35, duration: t }, t);
+    tl.to(leadElbow.rotation, { x: -0.85, duration: t }, t);
   }
 
+  // Discus Clothesline / Running Lariat
   playDropkick(onContact) {
     if (this.state !== 'idle' && this.state !== 'walking') return;
-    this.state = 'kicking'; // keep state key to map heavy strike
+    this.state = 'kicking'; // maps heavy strike
     
     const side = this.direction;
     const isOrthodox = (side === 1);
-    const t = 0.18 / this.def.combat.speedMultiplier;
+    const t = 0.20 / this.def.combat.speedMultiplier;
     
     const tl = gsap.timeline({
       onComplete: () => {
@@ -636,31 +668,24 @@ export class Fighter {
       }
     });
 
-    // Pivot hips and chest deeply forward (torso weight transfer)
-    tl.to(this.joints.pelvis.rotation, { y: side * 0.5, duration: t }, 0);
-    tl.to(this.joints.chest.rotation, { y: side * 0.4, x: 0.2, duration: t }, 0);
+    // Massive windup and 180-degree upper body torque (Clothesline / Lariat)
+    tl.to(this.joints.pelvis.rotation, { y: side * 0.6, duration: t }, 0);
+    tl.to(this.joints.chest.rotation, { y: side * 0.5, x: 0.25, duration: t }, 0);
     
-    // Rear arm drives straight out (Right hand Cross punch)
+    // Clothesline arm swings outward like an iron beam!
     const rearShoulder = isOrthodox ? this.joints.rightShoulder : this.joints.leftShoulder;
     const rearElbow = isOrthodox ? this.joints.rightElbow : this.joints.leftElbow;
-    const rearYRot = isOrthodox ? -0.5 : 0.5;
     
-    tl.to(rearShoulder.rotation, { x: 1.35, y: rearYRot, z: 0.2, duration: t }, 0);
-    tl.to(rearElbow.rotation, { x: -0.1, duration: t }, 0);
+    tl.to(rearShoulder.rotation, { x: 1.3, y: isOrthodox ? -0.7 : 0.7, z: 0.5, duration: t }, 0);
+    tl.to(rearElbow.rotation, { x: -0.05, duration: t }, 0); // straight arm clothesline!
     
-    // Lead arm drops slightly to brace and cover chest/ribs
-    const leadShoulder = isOrthodox ? this.joints.leftShoulder : this.joints.rightShoulder;
-    const leadElbow = isOrthodox ? this.joints.leftElbow : this.joints.rightElbow;
-    tl.to(leadShoulder.rotation, { x: 0.6, y: side * 0.4, duration: t }, 0);
-    tl.to(leadElbow.rotation, { x: -1.7, duration: t }, 0);
+    tl.call(() => { if (onContact) onContact(); }, null, t * 0.8);
 
-    tl.call(() => { if (onContact) onContact(); }, null, t * 0.82);
-
-    // Retract
-    tl.to(this.joints.pelvis.rotation, { y: -side * 0.35, duration: t }, t);
-    tl.to(this.joints.chest.rotation, { y: -side * 0.15, x: 0.15, duration: t }, t);
-    tl.to(rearShoulder.rotation, { x: 0.7, y: isOrthodox ? -0.3 : 0.3, duration: t }, t);
-    tl.to(rearElbow.rotation, { x: -1.8, duration: t }, t);
+    // Follow through and reset
+    tl.to(this.joints.pelvis.rotation, { y: -side * 0.25, duration: t }, t);
+    tl.to(this.joints.chest.rotation, { y: -side * 0.12, x: 0.12, duration: t }, t);
+    tl.to(rearShoulder.rotation, { x: 0.55, y: isOrthodox ? -0.35 : 0.35, duration: t }, t);
+    tl.to(rearElbow.rotation, { x: -1.15, duration: t }, t);
   }
 
   playBlock(active) {
@@ -707,7 +732,7 @@ export class Fighter {
     }, null, t * 0.9);
   }
 
-  // Uppercut Slam Animation (Replaces body slam with a launching uppercut)
+  // Pro Wrestling Finisher Slams (Attitude Adjustment, Rock Bottom, Spear)
   playSlammer(targetFighter, moveName, onImpact) {
     this.state = 'slamming';
     targetFighter.state = 'slammed';
@@ -716,7 +741,10 @@ export class Fighter {
     this.isInvulnerable = true;
     targetFighter.isInvulnerable = true;
 
-    const t = 0.45; // Charge/uppercut lift duration
+    const side = this.direction;
+    const midX = (this.position.x + targetFighter.position.x) / 2;
+    const move = (moveName || '').toUpperCase();
+
     const slamTimeline = gsap.timeline({
       onComplete: () => {
         this.state = 'idle';
@@ -727,69 +755,80 @@ export class Fighter {
       }
     });
 
-    // 1. Position them close
-    const side = this.direction;
-    const midX = (this.position.x + targetFighter.position.x) / 2;
-    slamTimeline.to(this.position, { x: midX - side * 0.1, duration: 0.1 }, 0);
-    slamTimeline.to(targetFighter.position, { x: midX + side * 0.4, y: 0, duration: 0.1 }, 0);
-    slamTimeline.to(targetFighter.modelGroup.rotation, { y: -side * (Math.PI / 2), duration: 0.1 }, 0);
+    // 1. Initial grapple lock-up
+    slamTimeline.to(this.position, { x: midX - side * 0.25, duration: 0.12 }, 0);
+    slamTimeline.to(targetFighter.position, { x: midX + side * 0.25, y: 0, duration: 0.12 }, 0);
+    slamTimeline.to(targetFighter.modelGroup.rotation, { y: -side * (Math.PI / 2), duration: 0.12 }, 0);
 
-    // 2. WIND UP (Attacker ducks low, charging the rear punch)
-    slamTimeline.to(this.joints.leftHip.rotation, { x: 0.5, duration: 0.15 }, 0.1);
-    slamTimeline.to(this.joints.rightHip.rotation, { x: 0.5, duration: 0.15 }, 0.1);
-    slamTimeline.to(this.position, { y: -0.22, duration: 0.15 }, 0.1); // deep duck
-    
-    const isOrthodox = (side === 1);
-    const rearShoulder = isOrthodox ? this.joints.rightShoulder : this.joints.leftShoulder;
-    const rearElbow = isOrthodox ? this.joints.rightElbow : this.joints.leftElbow;
-    slamTimeline.to(rearShoulder.rotation, { x: 0.2, y: isOrthodox ? -0.2 : 0.2, z: 0, duration: 0.15 }, 0.1);
-    slamTimeline.to(rearElbow.rotation, { x: -2.0, duration: 0.15 }, 0.1);
+    if (move.includes('ATTITUDE')) {
+      // JOHN CENA: ATTITUDE ADJUSTMENT (Fireman's Carry Lift & Slam)
+      // Phase 1: Duck and hoist onto shoulders
+      slamTimeline.to(this.joints.leftHip.rotation, { x: 0.4, duration: 0.2 }, 0.12);
+      slamTimeline.to(this.joints.rightHip.rotation, { x: 0.4, duration: 0.2 }, 0.12);
+      slamTimeline.to(this.position, { y: -0.2, duration: 0.2 }, 0.12);
+      
+      slamTimeline.to(this.joints.leftShoulder.rotation, { x: 1.4, y: 0.3, duration: 0.25 }, 0.2);
+      slamTimeline.to(this.joints.rightShoulder.rotation, { x: 1.4, y: -0.3, duration: 0.25 }, 0.2);
+      
+      // Target is hoisted up horizontally across shoulders
+      slamTimeline.to(targetFighter.position, { x: this.position.x, y: 1.5, duration: 0.35, ease: "power2.out" }, 0.2);
+      slamTimeline.to(targetFighter.modelGroup.rotation, { z: side * Math.PI * 0.45, x: 0.2, duration: 0.35 }, 0.2);
 
-    // 3. EXPLOSIVE UPPERCUT (Attacker springs up, rear hand punches vertically straight up)
-    slamTimeline.to(this.joints.leftHip.rotation, { x: -0.05, duration: 0.25 }, 0.25);
-    slamTimeline.to(this.joints.rightHip.rotation, { x: -0.05, duration: 0.25 }, 0.25);
-    slamTimeline.to(this.position, { y: 0.2, duration: 0.25 }, 0.25); // jump slightly on launch
-    
-    // Drive arm straight up
-    slamTimeline.to(rearShoulder.rotation, { x: 1.8, y: isOrthodox ? -0.1 : 0.1, z: 0.4, duration: 0.2 }, 0.25);
-    slamTimeline.to(rearElbow.rotation, { x: -0.15, duration: 0.2 }, 0.25);
-    
-    // Defender gets launched vertically and flies backward in slow-motion
-    slamTimeline.to(targetFighter.position, { 
-      x: this.position.x + side * 1.5, // fly backward
-      y: 1.8, // peak of launch
-      duration: t, 
-      ease: "power1.out" 
-    }, 0.25);
-    
-    // Spin defender backward from head impact
-    slamTimeline.to(targetFighter.modelGroup.rotation, { 
-      x: -Math.PI * 0.4, // backward tilt
-      z: -side * Math.PI * 0.2, // spiral spin
-      duration: t, 
-      ease: "power2.out" 
-    }, 0.25);
+      // Phase 2: Stand tall and pose briefly
+      slamTimeline.to(this.joints.leftHip.rotation, { x: -0.1, duration: 0.15 }, 0.55);
+      slamTimeline.to(this.joints.rightHip.rotation, { x: -0.1, duration: 0.15 }, 0.55);
+      slamTimeline.to(this.position, { y: 0, duration: 0.15 }, 0.55);
 
-    // 4. CRASH & LANDING (Attacker returns to ground, defender slams flat on canvas)
-    const slamT = 0.22;
-    slamTimeline.to(this.position, { y: 0, duration: slamT }, 0.25 + t);
-    
-    slamTimeline.to(targetFighter.position, { 
-      y: 0.1, 
-      duration: slamT, 
-      ease: "power2.in" 
-    }, 0.25 + t);
-    
-    slamTimeline.to(targetFighter.modelGroup.rotation, { 
-      x: 0, 
-      z: -side * Math.PI * 0.5, // Lying flat sideways/backwards
-      duration: slamT 
-    }, 0.25 + t);
+      // Phase 3: Fling target violently off shoulders down to canvas
+      slamTimeline.to(this.joints.leftShoulder.rotation, { x: 0.2, y: side * 0.8, duration: 0.2 }, 0.7);
+      slamTimeline.to(this.joints.chest.rotation, { y: side * 0.5, x: 0.3, duration: 0.2 }, 0.7);
 
-    // Impact event
-    slamTimeline.call(() => {
-      if (onImpact) onImpact();
-    }, null, 0.25 + t + slamT);
+      slamTimeline.to(targetFighter.position, { x: this.position.x + side * 1.6, y: 0.1, duration: 0.22, ease: "power2.in" }, 0.7);
+      slamTimeline.to(targetFighter.modelGroup.rotation, { z: -side * Math.PI * 0.5, x: 0, duration: 0.22 }, 0.7);
+
+      slamTimeline.call(() => { if (onImpact) onImpact(); }, null, 0.92);
+
+    } else if (move.includes('ROCK')) {
+      // THE ROCK: ROCK BOTTOM (Lift high and drive down with full body)
+      // Phase 1: Hook neck and plant feet
+      slamTimeline.to(this.joints.rightShoulder.rotation, { x: 1.2, y: -0.2, z: 0.3, duration: 0.2 }, 0.12);
+      slamTimeline.to(this.joints.leftShoulder.rotation, { x: 0.8, y: 0.4, duration: 0.2 }, 0.12);
+
+      // Phase 2: Lift opponent high into the air
+      slamTimeline.to(this.position, { y: 0.25, duration: 0.35, ease: "power1.out" }, 0.25);
+      slamTimeline.to(targetFighter.position, { x: this.position.x + side * 0.4, y: 1.7, duration: 0.35, ease: "power2.out" }, 0.25);
+      slamTimeline.to(targetFighter.modelGroup.rotation, { x: -0.4, z: -side * 0.3, duration: 0.35 }, 0.25);
+
+      // Phase 3: Rock Bottom slam down together!
+      slamTimeline.to(this.position, { y: 0, duration: 0.2, ease: "power2.in" }, 0.6);
+      slamTimeline.to(this.joints.chest.rotation, { x: 0.4, y: side * 0.2, duration: 0.2 }, 0.6);
+      slamTimeline.to(targetFighter.position, { x: this.position.x + side * 1.3, y: 0.1, duration: 0.2, ease: "power2.in" }, 0.6);
+      slamTimeline.to(targetFighter.modelGroup.rotation, { x: 0, z: -side * Math.PI * 0.5, duration: 0.2 }, 0.6);
+
+      slamTimeline.call(() => { if (onImpact) onImpact(); }, null, 0.8);
+
+    } else {
+      // ROMAN REIGNS: SPEAR (Explosive Tackle Slam)
+      // Phase 1: Crouch low and cock arm
+      slamTimeline.to(this.position, { y: -0.2, x: this.position.x - side * 0.4, duration: 0.2 }, 0.12);
+      slamTimeline.to(this.joints.chest.rotation, { x: 0.3, y: -side * 0.2, duration: 0.2 }, 0.12);
+
+      // Phase 2: Explosive forward leap / Spear tackle!
+      slamTimeline.to(this.position, { x: this.position.x + side * 1.2, y: 0.15, duration: 0.25, ease: "power3.in" }, 0.32);
+      slamTimeline.to(this.joints.leftShoulder.rotation, { x: 1.3, z: 0.4, duration: 0.2 }, 0.32);
+      slamTimeline.to(this.joints.rightShoulder.rotation, { x: 1.3, z: -0.4, duration: 0.2 }, 0.32);
+
+      // Target gets tackled backwards through the air
+      slamTimeline.to(targetFighter.position, { x: this.position.x + side * 1.8, y: 0.9, duration: 0.25, ease: "power1.out" }, 0.35);
+      slamTimeline.to(targetFighter.modelGroup.rotation, { x: -0.6, z: -side * 0.4, duration: 0.25 }, 0.35);
+
+      // Phase 3: Driven hard into the mat
+      slamTimeline.to(this.position, { y: 0, duration: 0.18 }, 0.6);
+      slamTimeline.to(targetFighter.position, { y: 0.1, duration: 0.18, ease: "power2.in" }, 0.6);
+      slamTimeline.to(targetFighter.modelGroup.rotation, { x: 0, z: -side * Math.PI * 0.5, duration: 0.18 }, 0.6);
+
+      slamTimeline.call(() => { if (onImpact) onImpact(); }, null, 0.78);
+    }
   }
 
   playStunned() {

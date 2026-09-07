@@ -1,123 +1,126 @@
-// Wrestler/Boxer Definitions and Configurations - Real Boxers Edition
+// Wrestler Definitions and Configurations - Authentic WWE Superstars Edition
 export const WRESTLERS = {
-  mike_tyson: {
-    id: 'mike_tyson',
-    name: 'MIKE TYSON',
-    shortName: 'TYSON',
-    description: 'The Baddest Man on the Planet. Devastating speed, raw power, and lethal hook punches.',
-    colorTheme: '#ffaa00', // Gold/orange
-    glowColor: '#ffaa00',
+  john_cena: {
+    id: 'john_cena',
+    name: 'JOHN CENA',
+    shortName: 'CENA',
+    description: 'The 16-Time World Champion & Cenation Leader. Relentless hustle, loyalty, and unmatched ring power.',
+    colorTheme: '#00e640', // Cenation Green
+    glowColor: '#00e640',
     stats: {
-      power: 98,
-      speed: 75,
-      agility: 65,
+      power: 90,
+      speed: 85,
+      agility: 80,
     },
-    specialMove: 'IRON HOOK KNOCKOUT',
+    specialMove: 'ATTITUDE ADJUSTMENT',
     visuals: {
-      heightScale: 1.08,
-      widthScale: 1.25,
-      skinColor: '#af8b68', // Tyson skin tone
+      heightScale: 1.12,
+      widthScale: 1.22,
+      skinColor: '#e0b896', // Cena skin tone
       skinRoughness: 0.22, // Sweaty specular
       skinMetalness: 0.05,
-      faceTexturePath: '/tyson_face.jpg', // Projected face texture
-      bodyTexturePath: '/tyson_body.jpg',
-      tightsColor: '#111111', // Black boxing trunks
-      bootsColor: '#111111', // Black boots
-      armorColor: '#cc1111', // Red boxing gloves
-      armorRoughness: 0.25,
-      armorMetalness: 0.2, 
+      faceTexturePath: '/cena_face.jpg',
+      bodyTexturePath: '/cena_body.jpg',
+      tightsColor: '#1d3557', // Denim ring jorts
+      bootsColor: '#111111', // Black ring boots
+      armorColor: '#00e640', // Green Cenation wristbands
+      wristColor: '#00e640',
+      elbowColor: '#1d3557',
+      kneeColor: '#111111',
+      hairColor: '#3a2d1d',
+      emissiveAccent: '#00e640',
+    },
+    combat: {
+      punchDamage: 8,
+      kickDamage: 12,
+      slamDamage: 25,
+      specialDamage: 38,
+      speedMultiplier: 1.05,
+      punchCooldown: 280,
+      kickCooldown: 500,
+      grappleCooldown: 1100,
+    }
+  },
+  the_rock: {
+    id: 'the_rock',
+    name: 'THE ROCK',
+    shortName: 'ROCK',
+    description: 'The Great One, The People\'s Champion. The most electrifying man in sports entertainment.',
+    colorTheme: '#ffd700', // Gold / Black
+    glowColor: '#ffd700',
+    stats: {
+      power: 94,
+      speed: 90,
+      agility: 86,
+    },
+    specialMove: 'ROCK BOTTOM',
+    visuals: {
+      heightScale: 1.18, // Tall and imposing
+      widthScale: 1.25,
+      skinColor: '#bd8f69', // The Rock skin tone
+      skinRoughness: 0.18, // Sweaty specular
+      skinMetalness: 0.05,
+      faceTexturePath: '/rock_face.jpg',
+      bodyTexturePath: '/rock_body.jpg',
+      tightsColor: '#111111', // Iconic black trunks with bull logo
+      bootsColor: '#111111', // Black wrestling boots
+      armorColor: '#111111', // Black wrist tape & elbow pad
+      wristColor: '#111111',
+      elbowColor: '#111111',
+      kneeColor: '#111111',
       hairColor: '#000000',
-      emissiveAccent: '#000000',
+      emissiveAccent: '#ffd700',
     },
     combat: {
       punchDamage: 9,
-      kickDamage: 12,
-      slamDamage: 24,
-      specialDamage: 38,
-      speedMultiplier: 0.95,
-      punchCooldown: 300,
-      kickCooldown: 550,
-      grappleCooldown: 1200,
+      kickDamage: 14,
+      slamDamage: 27,
+      specialDamage: 40,
+      speedMultiplier: 1.12,
+      punchCooldown: 250,
+      kickCooldown: 460,
+      grappleCooldown: 1050,
     }
   },
-  muhammad_ali: {
-    id: 'muhammad_ali',
-    name: 'MUHAMMAD ALI',
-    shortName: 'ALI',
-    description: 'The Greatest. Floats like a butterfly, stings like a bee with blinding jab speed.',
-    colorTheme: '#00ffff', // Cyan/White
-    glowColor: '#00ffff',
-    stats: {
-      power: 80,
-      speed: 95,
-      agility: 98,
-    },
-    specialMove: 'PHANTOM RIGHT BLOW',
-    visuals: {
-      heightScale: 1.20, // Tall and lean
-      widthScale: 1.05,
-      skinColor: '#b08f70', // Ali skin tone
-      skinRoughness: 0.18, // Sweaty specular
-      skinMetalness: 0.05,
-      faceTexturePath: '/ali_face.jpg', // Projected face texture
-      bodyTexturePath: '/ali_body.jpg',
-      tightsColor: '#f1f2f6', // White boxing trunks
-      bootsColor: '#f1f2f6', // White boots
-      armorColor: '#cc1111', // Red boxing gloves
-      armorRoughness: 0.25,
-      armorMetalness: 0.2,
-      hairColor: '#0c0c0d',
-      emissiveAccent: '#00ffff', // Glowing cyan highlights
-    },
-    combat: {
-      punchDamage: 5,
-      kickDamage: 9,
-      slamDamage: 20,
-      specialDamage: 32,
-      speedMultiplier: 1.25,
-      punchCooldown: 200,
-      kickCooldown: 400,
-      grappleCooldown: 1000,
-    }
-  },
-  rocky_balboa: {
-    id: 'rocky_balboa',
-    name: 'ROCKY BALBOA',
-    shortName: 'ROCKY',
-    description: 'The Italian Stallion. Unbreakable stamina, infinite heart, and a lethal uppercut.',
-    colorTheme: '#ff3333', // Red
+  roman_reigns: {
+    id: 'roman_reigns',
+    name: 'ROMAN REIGNS',
+    shortName: 'ROMAN',
+    description: 'The Tribal Chief & Head of the Table. Imposing physical force, devastating Superman punches, and bone-crushing spears.',
+    colorTheme: '#ff3333', // Bloodline Red
     glowColor: '#ff3333',
     stats: {
-      power: 86,
-      speed: 65,
-      agility: 75,
+      power: 98,
+      speed: 82,
+      agility: 76,
     },
-    specialMove: 'STALLION UPPERCUT',
+    specialMove: 'SPEAR & SUPERMAN PUNCH',
     visuals: {
-      heightScale: 1.15,
-      widthScale: 1.15,
-      skinColor: '#e5bda0', // Rocky skin tone
+      heightScale: 1.20,
+      widthScale: 1.26,
+      skinColor: '#ba8c65', // Roman skin tone
       skinRoughness: 0.2, // Sweaty specular
       skinMetalness: 0.05,
-      faceTexturePath: '/rocky_face.jpg', // Projected face texture
-      bodyTexturePath: '/rocky_body.jpg',
-      tightsColor: '#0a3d91', // Blue trunks
-      bootsColor: '#f1f2f6', // White boots
-      armorColor: '#cc1111', // Red boxing gloves
-      armorRoughness: 0.25,
-      armorMetalness: 0.2,
-      hairColor: '#251b14',
-      emissiveAccent: '#ff3333', // Glowing red highlights
+      faceTexturePath: '/reigns_face.jpg',
+      bodyTexturePath: '/reigns_body.jpg',
+      tightsColor: '#0f0f14', // Black tactical combat ring cargo pants
+      bootsColor: '#0c0c10', // Black combat boots
+      armorColor: '#111111', // Black gauntlet
+      wristColor: '#1a1a24',
+      elbowColor: '#111111',
+      kneeColor: '#111111',
+      hairColor: '#08080a',
+      emissiveAccent: '#ff3333',
     },
     combat: {
-      punchDamage: 7,
-      kickDamage: 10,
-      slamDamage: 22,
-      specialDamage: 34,
-      speedMultiplier: 0.90,
-      punchCooldown: 350,
-      kickCooldown: 650,
-      grappleCooldown: 1300,
+      punchDamage: 10,
+      kickDamage: 15,
+      slamDamage: 29,
+      specialDamage: 42,
+      speedMultiplier: 0.98,
+      punchCooldown: 300,
+      kickCooldown: 520,
+      grappleCooldown: 1150,
     }
   }
 };

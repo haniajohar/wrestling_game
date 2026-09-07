@@ -72,7 +72,7 @@ export class CombatSystem {
         this.cameraSystem.toggleMode();
         const camBtn = document.getElementById('toggle-camera-btn');
         if (camBtn) {
-          camBtn.textContent = this.cameraSystem.mode === 'tracking' ? '📷 VIEW: CLASSIC' : '📷 VIEW: BOXER POV';
+          camBtn.textContent = this.cameraSystem.mode === 'tracking' ? '📷 VIEW: CLASSIC' : '📷 VIEW: WRESTLER POV';
         }
       }
       
@@ -276,9 +276,9 @@ export class CombatSystem {
         const popupPos = defender.position.clone().add(new THREE.Vector3(0, 1.2, 0));
         this.spawnPointPopup(popupText, popupPos, multiplier > 1 || this.focusModeActive);
 
-        // Coach combo milestones
+        // Announcer combo milestones
         if (attacker.comboCount === 3) {
-          this.ui.showTrainerSpeech("Nice combination! Keep the pressure on!", "👴");
+          this.ui.showTrainerSpeech("WHAT AN ONSLAUGHT! THE CROWD IS ON THEIR FEET!", "🎙️");
         } else if (attacker.comboCount === 6) {
           this.triggerFocusMode();
         }
@@ -351,8 +351,8 @@ export class CombatSystem {
     this.spawnPointPopup("COUNTER STUN! +300", opponentAI.position.clone().add(new THREE.Vector3(0, 1.2, 0)), true);
     this.game.awardMatchPoints(300);
     
-    // Coach speech tips
-    this.ui.showTrainerSpeech("COUNTER STUN! Now throw the heavy cross (K)!", "👴");
+    // Ringside commentary
+    this.ui.showTrainerSpeech("REVERSAL! WHAT A COUNTER-SLAM OPPORTUNITY!", "🎙️");
 
     // Sound/shake effects
     soundManagerInstance.playCounter();
@@ -374,9 +374,9 @@ export class CombatSystem {
     this.spawnPointPopup("KICK OUT!", def.position.clone().add(new THREE.Vector3(0, 1.2, 0)), true);
 
     if (def.isPlayer) {
-      this.ui.showTrainerSpeech("Great kickout! Back on your feet, kid!", "👴");
+      this.ui.showTrainerSpeech("HE KICKED OUT AT TWO AND A HALF! UNBELIEVABLE HEART!", "🎙️");
     } else {
-      this.ui.showTrainerSpeech("No! He kicked out! Stay aggressive!", "👴");
+      this.ui.showTrainerSpeech("THE CONTENDER KICKS OUT! THE MATCH CONTINUES!", "🎙️");
     }
   }
 
@@ -398,12 +398,12 @@ export class CombatSystem {
     if (defender.isPlayer) {
       this.ui.showPinPrompt("MASH SPACE TO KICK OUT!");
       this.ui.updateMashMeter(0);
-      this.ui.showTrainerSpeech("GET UP CHAMP! MASH SPACEBAR QUICK!", "👴");
+      this.ui.showTrainerSpeech("HE'S HOOKING THE LEG! MASH SPACEBAR QUICK!", "🎙️");
     } else {
       // Player pins AI: show prompt warning player to watch the count
       this.ui.showPinPrompt("PINNING CONTENDER...");
       this.ui.updateMashMeter(100); // hide the bar, just show text
-      this.ui.showTrainerSpeech("KEEP HIM DOWN! HOLD HIM CHAMP!", "👴");
+      this.ui.showTrainerSpeech("ONE! TWO! HOLD HIM DOWN FOR THE THREE COUNT!", "🎙️");
     }
   }
 
@@ -707,13 +707,13 @@ export class CombatSystem {
 
   triggerCrowdChant() {
     const pId = this.player.def.id;
-    let chants = ["LET'S GO CHAMP!", "YEAH!", "HIT HIM!", "FIGHT! FIGHT!"];
-    if (pId === 'mike_tyson') {
-      chants = ["TYSON! TYSON!", "IRON MIKE!", "KNOCK HIM OUT MIKE!"];
-    } else if (pId === 'muhammad_ali') {
-      chants = ["ALI! ALI!", "THE GREATEST!", "FLOAT LIKE A BUTTERFLY!"];
-    } else if (pId === 'rocky_balboa') {
-      chants = ["ROCKY! ROCKY!", "GO ROCKY!", "STALLION! STALLION!"];
+    let chants = ["LET'S GO CHAMP!", "THIS IS AWESOME!", "HOLY SMOKES!", "FIGHT FOREVER!"];
+    if (pId === 'john_cena') {
+      chants = ["LET'S GO CENA!", "CENA! CENA!", "YOU CAN'T SEE ME!", "NEVER GIVE UP!"];
+    } else if (pId === 'the_rock') {
+      chants = ["ROCKY! ROCKY!", "IF YA SMELL!", "PEOPLE'S CHAMP!", "ELECTRIFYING!"];
+    } else if (pId === 'roman_reigns') {
+      chants = ["ROMAN! ROMAN!", "ACKNOWLEDGE HIM!", "TRIBAL CHIEF!", "BLOODLINE!"];
     }
 
     const chantText = chants[Math.floor(Math.random() * chants.length)];
@@ -738,8 +738,8 @@ export class CombatSystem {
     this.focusModeActive = true;
     this.ui.setFocusVignette(true);
     
-    // Coach speech shoutout!
-    this.ui.showTrainerSpeech("🔥 FOCUS MODE ACTIVE! SLAM HIM NOW!", "👴");
+    // Announcer speech shoutout!
+    this.ui.showTrainerSpeech("🔥 SIGNATURE ADRENALINE SURGE! HIT THE FINISHER!", "🎙️");
     
     // Make player's gloves glow cyan!
     this.player.setGloveGlow(true);

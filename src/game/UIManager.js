@@ -62,7 +62,7 @@ export class UIManager {
     };
 
     // Selection properties
-    this.selectedWrestler = 'muhammad_ali';
+    this.selectedWrestler = 'john_cena';
     this.selectedDifficulty = 1;
 
     this.setupEventListeners();
@@ -82,34 +82,34 @@ export class UIManager {
     const totalPoints = this.game.careerPoints;
     document.getElementById('career-points-display').textContent = totalPoints.toLocaleString('en-US', { minimumIntegerDigits: 6 });
 
-    // Lock/Unlock Mike Tyson (Requires 10,000 Points)
-    const tysonCard = document.getElementById('card-mike_tyson');
-    const tysonBadge = document.getElementById('tyson-lock-badge');
+    // Lock/Unlock Roman Reigns (Requires 10,000 Points)
+    const reignsCard = document.getElementById('card-roman_reigns');
+    const reignsBadge = document.getElementById('reigns-lock-badge');
     
-    if (tysonCard) {
+    if (reignsCard) {
       if (totalPoints < 10000) {
-        tysonCard.classList.add('locked');
-        if (!tysonBadge) {
+        reignsCard.classList.add('locked');
+        if (!reignsBadge) {
           const badge = document.createElement('div');
-          badge.id = 'tyson-lock-badge';
+          badge.id = 'reigns-lock-badge';
           badge.className = 'card-lock-badge';
           badge.textContent = '🔒 LOCK: 10,000 PTS';
-          tysonCard.appendChild(badge);
+          reignsCard.appendChild(badge);
         }
         
-        // If Tyson was active/selected, shift active selection to Ali
-        if (tysonCard.classList.contains('active')) {
-          tysonCard.classList.remove('active');
-          const aliCard = document.getElementById('card-muhammad_ali');
-          if (aliCard) {
-            aliCard.classList.add('active');
-            this.selectedWrestler = 'muhammad_ali';
+        // If Reigns was active/selected, shift active selection to Cena
+        if (reignsCard.classList.contains('active')) {
+          reignsCard.classList.remove('active');
+          const cenaCard = document.getElementById('card-john_cena');
+          if (cenaCard) {
+            cenaCard.classList.add('active');
+            this.selectedWrestler = 'john_cena';
           }
         }
       } else {
-        tysonCard.classList.remove('locked');
-        if (tysonBadge) {
-          tysonBadge.remove();
+        reignsCard.classList.remove('locked');
+        if (reignsBadge) {
+          reignsBadge.remove();
         }
       }
     }
@@ -229,7 +229,7 @@ export class UIManager {
       camBtn.addEventListener('click', () => {
         soundManagerInstance.playClick(440, 0.08);
         this.game.cameraSystem.toggleMode();
-        camBtn.textContent = this.game.cameraSystem.mode === 'tracking' ? '📷 VIEW: CLASSIC' : '📷 VIEW: BOXER POV';
+        camBtn.textContent = this.game.cameraSystem.mode === 'tracking' ? '📷 VIEW: CLASSIC' : '📷 VIEW: WRESTLER POV';
       });
     }
   }
@@ -254,7 +254,7 @@ export class UIManager {
     }
   }
 
-  showTrainerSpeech(text, avatar = "👴") {
+  showTrainerSpeech(text, avatar = "🎙️") {
     if (!this.hud.trainerPopup) return;
     
     if (this.trainerTimer) clearTimeout(this.trainerTimer);
@@ -298,7 +298,7 @@ export class UIManager {
     // Play match start bell
     setTimeout(() => {
       soundManagerInstance.playBell();
-      this.showTrainerSpeech("Work that jab, kid! Stick and move!", "👴");
+      this.showTrainerSpeech("LADIES AND GENTLEMEN! THE BELL HAS RUNG FOR THIS TITLE FIGHT!", "🎙️");
     }, 600);
   }
 

@@ -262,7 +262,7 @@ export class Arena {
       return tex;
     };
 
-    const slogans = ["GO ALI!", "TYSON KO", "ROCKY!", "FIGHT!", "10/10", "BOOM!", "SMASH!"];
+    const slogans = ["CENA!", "CENA SUCKS!", "ROCKY!", "IF YA SMELL!", "ROMAN!", "ACKNOWLEDGE", "1-2-3!", "SLAM!"];
 
     // Shirt colors for variety
     const colors = ['#3366cc', '#dc3912', '#109618', '#990099', '#3b3eac', '#0099c6', '#dd4477', '#66aa00', '#b82e2e', '#316395'];

@@ -334,9 +334,9 @@ body, html {
   transform: translateY(-12px) scale(1.02);
 }
 
-#card-john_cena.active { border-color: var(--color-green); box-shadow: 0 0 30px var(--color-green-glow); }
-#card-the_rock.active { border-color: var(--color-gold); box-shadow: 0 0 30px var(--color-gold-glow); }
-#card-undertaker.active { border-color: var(--color-purple); box-shadow: 0 0 30px var(--color-purple-glow); }
+#card-john_cena.active { border-color: #00e640; box-shadow: 0 0 30px rgba(0, 230, 64, 0.4); }
+#card-the_rock.active { border-color: #ffd700; box-shadow: 0 0 30px rgba(255, 215, 0, 0.4); }
+#card-roman_reigns.active { border-color: #ff3333; box-shadow: 0 0 30px rgba(255, 51, 51, 0.4); }
 
 .card-glow {
   position: absolute;
@@ -356,21 +356,21 @@ body, html {
   background-size: cover;
 }
 
-.char-image-placeholder.tyson {
+.char-image-placeholder.cena {
   background-image: linear-gradient(180deg, rgba(20, 20, 20, 0.1) 0%, rgba(20, 20, 20, 0.95) 100%),
-                    url('/tyson_face.jpg');
+                    url('/cena_face.jpg');
   background-size: cover;
   background-position: center;
 }
-.char-image-placeholder.ali {
+.char-image-placeholder.rock {
   background-image: linear-gradient(180deg, rgba(20, 20, 20, 0.1) 0%, rgba(20, 20, 20, 0.95) 100%),
-                    url('/ali_face.jpg');
+                    url('/rock_face.jpg');
   background-size: cover;
   background-position: center;
 }
-.char-image-placeholder.rocky {
+.char-image-placeholder.reigns {
   background-image: linear-gradient(180deg, rgba(20, 20, 20, 0.1) 0%, rgba(20, 20, 20, 0.95) 100%),
-                    url('/rocky_face.jpg');
+                    url('/reigns_face.jpg');
   background-size: cover;
   background-position: center;
 }
@@ -431,7 +431,7 @@ body, html {
 }
 #card-john_cena.active .stat-bar .fill { background: linear-gradient(90deg, var(--color-green), #006400); }
 #card-the_rock.active .stat-bar .fill { background: linear-gradient(90deg, var(--color-gold), #b8860b); }
-#card-undertaker.active .stat-bar .fill { background: linear-gradient(90deg, var(--color-purple), #4b0082); }
+#card-roman_reigns.active .stat-bar .fill { background: linear-gradient(90deg, #ff3333, #8b0000); }
 
 .special-move-tag {
   font-family: var(--font-display);
