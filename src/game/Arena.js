@@ -116,34 +116,36 @@ export class Arena {
     
     // Rope heights
     const ropeHeights = [0.4, 0.9, 1.4];
-    
-    // Draw ropes connecting posts
-    ropeHeights.forEach((height) => {
-      // Connect corners clockwise
-      const corners = [
-        new THREE.Vector3(postOffset, height, postOffset),
-        new THREE.Vector3(-postOffset, height, postOffset),
-        new THREE.Vector3(-postOffset, height, -postOffset),
-        new THREE.Vector3(postOffset, height, -postOffset),
-      ];
+    const ringSpan = postOffset * 2;
 
-      for (let i = 0; i < 4; i++) {
-        const start = corners[i];
-        const end = corners[(i + 1) % 4];
-        const distance = start.distanceTo(end);
-        
-        const ropeGeom = new THREE.CylinderGeometry(ropeRadius, ropeRadius, distance, 8);
-        const rope = new THREE.Mesh(ropeGeom, ropeMat);
-        
-        // Orient and position cylinder
-        rope.position.copy(start).add(end).multiplyScalar(0.5);
-        rope.lookAt(end);
-        rope.rotation.x += Math.PI / 2;
-        
-        rope.receiveShadow = true;
-        this.scene.add(rope);
-        this.ropes.push(rope);
-      }
+    // Build authentic ring ropes along Back, Left, and Right sides (camera side open for unobstructed broadcast view)
+    ropeHeights.forEach((height) => {
+      // 1. Back rope (parallel to X axis)
+      const backRopeGeo = new THREE.CylinderGeometry(ropeRadius, ropeRadius, ringSpan, 12);
+      backRopeGeo.rotateZ(Math.PI / 2);
+      const backRope = new THREE.Mesh(backRopeGeo, ropeMat);
+      backRope.position.set(0, height, -postOffset);
+      backRope.receiveShadow = true;
+      this.scene.add(backRope);
+      this.ropes.push(backRope);
+
+      // 2. Left rope (parallel to Z axis)
+      const leftRopeGeo = new THREE.CylinderGeometry(ropeRadius, ropeRadius, ringSpan, 12);
+      leftRopeGeo.rotateX(Math.PI / 2);
+      const leftRope = new THREE.Mesh(leftRopeGeo, ropeMat);
+      leftRope.position.set(-postOffset, height, 0);
+      leftRope.receiveShadow = true;
+      this.scene.add(leftRope);
+      this.ropes.push(leftRope);
+
+      // 3. Right rope (parallel to Z axis)
+      const rightRopeGeo = new THREE.CylinderGeometry(ropeRadius, ropeRadius, ringSpan, 12);
+      rightRopeGeo.rotateX(Math.PI / 2);
+      const rightRope = new THREE.Mesh(rightRopeGeo, ropeMat);
+      rightRope.position.set(postOffset, height, 0);
+      rightRope.receiveShadow = true;
+      this.scene.add(rightRope);
+      this.ropes.push(rightRope);
     });
 
     // 5. Floor surrounding the ring (Ground)
@@ -162,11 +164,27 @@ export class Arena {
 
   createLights() {
     // Soft ambient fill
-    const ambientLight = new THREE.AmbientLight('#070913', 0.8);
+    const ambientLight = new THREE.AmbientLight('#2a324b', 1.4);
     this.scene.add(ambientLight);
 
+    // Camera-facing Front Key Light (Brightly illuminates boxers' faces, gloves, and trunks)
+    const frontLight = new THREE.DirectionalLight('#ffffff', 3.0);
+    frontLight.position.set(0, 4.5, 8.5);
+    frontLight.target.position.set(0, 1.3, 0);
+    this.scene.add(frontLight);
+    this.scene.add(frontLight.target);
+    this.lights.push(frontLight);
+
+    // Back Rim Light (Separates boxers from background with sharp muscular rim highlight)
+    const backRim = new THREE.DirectionalLight('#e0f2fe', 1.8);
+    backRim.position.set(0, 5.5, -6.5);
+    backRim.target.position.set(0, 1.3, 0);
+    this.scene.add(backRim);
+    this.scene.add(backRim.target);
+    this.lights.push(backRim);
+
     // Main Overhead Spotlight with shadows
-    const mainSpot = new THREE.SpotLight('#ffffff', 65.0);
+    const mainSpot = new THREE.SpotLight('#ffffff', 45.0);
     mainSpot.position.set(0, 10, 0);
     mainSpot.angle = Math.PI / 3.5;
     mainSpot.penumbra = 0.8;
@@ -262,7 +280,7 @@ export class Arena {
       return tex;
     };
 
-    const slogans = ["CENA!", "CENA SUCKS!", "ROCKY!", "IF YA SMELL!", "ROMAN!", "ACKNOWLEDGE", "1-2-3!", "SLAM!"];
+    const slogans = ["ALI!", "THE GREATEST", "TYSON!", "IRON MIKE", "ROCKY!", "ITALIAN STALLION", "KNOCKOUT!", "CHAMP!", "1-2-3!"];
 
     // Shirt colors for variety
     const colors = ['#3366cc', '#dc3912', '#109618', '#990099', '#3b3eac', '#0099c6', '#dd4477', '#66aa00', '#b82e2e', '#316395'];

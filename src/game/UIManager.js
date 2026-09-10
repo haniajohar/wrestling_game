@@ -62,7 +62,7 @@ export class UIManager {
     };
 
     // Selection properties
-    this.selectedWrestler = 'john_cena';
+    this.selectedWrestler = 'muhammad_ali';
     this.selectedDifficulty = 1;
 
     this.setupEventListeners();
@@ -82,34 +82,34 @@ export class UIManager {
     const totalPoints = this.game.careerPoints;
     document.getElementById('career-points-display').textContent = totalPoints.toLocaleString('en-US', { minimumIntegerDigits: 6 });
 
-    // Lock/Unlock Roman Reigns (Requires 10,000 Points)
-    const reignsCard = document.getElementById('card-roman_reigns');
-    const reignsBadge = document.getElementById('reigns-lock-badge');
+    // Lock/Unlock Mike Tyson (Requires 10,000 Points)
+    const tysonCard = document.getElementById('card-mike_tyson');
+    const tysonBadge = document.getElementById('tyson-lock-badge');
     
-    if (reignsCard) {
+    if (tysonCard) {
       if (totalPoints < 10000) {
-        reignsCard.classList.add('locked');
-        if (!reignsBadge) {
+        tysonCard.classList.add('locked');
+        if (!tysonBadge) {
           const badge = document.createElement('div');
-          badge.id = 'reigns-lock-badge';
+          badge.id = 'tyson-lock-badge';
           badge.className = 'card-lock-badge';
-          badge.textContent = '🔒 LOCK: 10,000 PTS';
-          reignsCard.appendChild(badge);
+          badge.textContent = '🔒 UNLOCK: 10,000 PTS';
+          tysonCard.appendChild(badge);
         }
         
-        // If Reigns was active/selected, shift active selection to Cena
-        if (reignsCard.classList.contains('active')) {
-          reignsCard.classList.remove('active');
-          const cenaCard = document.getElementById('card-john_cena');
-          if (cenaCard) {
-            cenaCard.classList.add('active');
-            this.selectedWrestler = 'john_cena';
+        // If Tyson was active/selected, shift active selection to Ali
+        if (tysonCard.classList.contains('active')) {
+          tysonCard.classList.remove('active');
+          const aliCard = document.getElementById('card-muhammad_ali');
+          if (aliCard) {
+            aliCard.classList.add('active');
+            this.selectedWrestler = 'muhammad_ali';
           }
         }
       } else {
-        reignsCard.classList.remove('locked');
-        if (reignsBadge) {
-          reignsBadge.remove();
+        tysonCard.classList.remove('locked');
+        if (tysonBadge) {
+          tysonBadge.remove();
         }
       }
     }

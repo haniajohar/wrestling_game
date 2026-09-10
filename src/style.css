@@ -334,9 +334,9 @@ body, html {
   transform: translateY(-12px) scale(1.02);
 }
 
-#card-john_cena.active { border-color: #00e640; box-shadow: 0 0 30px rgba(0, 230, 64, 0.4); }
-#card-the_rock.active { border-color: #ffd700; box-shadow: 0 0 30px rgba(255, 215, 0, 0.4); }
-#card-roman_reigns.active { border-color: #ff3333; box-shadow: 0 0 30px rgba(255, 51, 51, 0.4); }
+#card-muhammad_ali.active { border-color: #f59e0b; box-shadow: 0 0 30px rgba(245, 158, 11, 0.4); }
+#card-rocky_balboa.active { border-color: #3b82f6; box-shadow: 0 0 30px rgba(59, 130, 246, 0.4); }
+#card-mike_tyson.active { border-color: #ef4444; box-shadow: 0 0 30px rgba(239, 68, 68, 0.4); }
 
 .card-glow {
   position: absolute;
@@ -347,32 +347,37 @@ body, html {
   background: var(--card-color);
 }
 
-/* Card images - simulated with rich gradients for mockups */
+/* Card images - real transparent boxer cutouts with backdrop glows */
 .char-image-placeholder {
   width: 100%;
-  height: 220px;
+  height: 240px;
   position: relative;
-  background-position: center;
-  background-size: cover;
+  background-position: center top;
+  background-size: contain;
+  background-repeat: no-repeat;
+  margin-top: 10px;
 }
 
-.char-image-placeholder.cena {
-  background-image: linear-gradient(180deg, rgba(20, 20, 20, 0.1) 0%, rgba(20, 20, 20, 0.95) 100%),
-                    url('/cena_face.jpg');
-  background-size: cover;
-  background-position: center;
+.char-image-placeholder.ali {
+  background-image: linear-gradient(180deg, rgba(245, 158, 11, 0.12) 0%, rgba(18, 22, 36, 0.95) 100%),
+                    url('/ali_fighter.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center top;
 }
-.char-image-placeholder.rock {
-  background-image: linear-gradient(180deg, rgba(20, 20, 20, 0.1) 0%, rgba(20, 20, 20, 0.95) 100%),
-                    url('/rock_face.jpg');
-  background-size: cover;
-  background-position: center;
+.char-image-placeholder.rocky {
+  background-image: linear-gradient(180deg, rgba(59, 130, 246, 0.12) 0%, rgba(18, 22, 36, 0.95) 100%),
+                    url('/rocky_fighter.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center top;
 }
-.char-image-placeholder.reigns {
-  background-image: linear-gradient(180deg, rgba(20, 20, 20, 0.1) 0%, rgba(20, 20, 20, 0.95) 100%),
-                    url('/reigns_face.jpg');
-  background-size: cover;
-  background-position: center;
+.char-image-placeholder.tyson {
+  background-image: linear-gradient(180deg, rgba(239, 68, 68, 0.12) 0%, rgba(18, 22, 36, 0.95) 100%),
+                    url('/tyson_fighter.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center top;
 }
 
 .char-info {
@@ -429,9 +434,9 @@ body, html {
 .char-card.active .stat-bar .fill {
   background: linear-gradient(90deg, #00f0ff, #0072ff);
 }
-#card-john_cena.active .stat-bar .fill { background: linear-gradient(90deg, var(--color-green), #006400); }
-#card-the_rock.active .stat-bar .fill { background: linear-gradient(90deg, var(--color-gold), #b8860b); }
-#card-roman_reigns.active .stat-bar .fill { background: linear-gradient(90deg, #ff3333, #8b0000); }
+#card-muhammad_ali.active .stat-bar .fill { background: linear-gradient(90deg, #f59e0b, #d97706); }
+#card-rocky_balboa.active .stat-bar .fill { background: linear-gradient(90deg, #3b82f6, #1d4ed8); }
+#card-mike_tyson.active .stat-bar .fill { background: linear-gradient(90deg, #ef4444, #991b1b); }
 
 .special-move-tag {
   font-family: var(--font-display);

@@ -1,66 +1,67 @@
-# SLAMFORCE 3D 🤼 (WWE Superstars & Authentic Wrestling Edition)
+# SLAMFORCE 3D 🥊 (Real Boxing Champions Edition)
 
-SLAMFORCE 3D is a high-fidelity, 3D-style pro wrestling combat game designed for modern web browsers. Leveraging **Three.js** for WebGL rendering and **GSAP** for skeletal joint animation and cinematic viewport motions, it delivers the atmosphere, impact, and presentation of authentic WWE sports entertainment.
-
----
-
-## 🌟 WWE Superstars Roster
-
-* **John Cena ("The Cenation Leader"):**
-  * **Attire:** Muscular physique, bright green Cenation wristbands, left bicep armband, denim ring jorts, silver dog tags necklace, and black ring boots.
-  * **Signature Finisher:** **ATTITUDE ADJUSTMENT (A.A.)** – Scoops the opponent horizontally across his shoulders in a fireman's carry, stands tall, and violently flings them crashing into the canvas!
-* **The Rock ("The People's Champion"):**
-  * **Attire:** Massive athletic physique, iconic Samoan tribal tattoo spanning chest and shoulder, black wrestling trunks, gold chain, black elbow pads, knee pads, and boots.
-  * **Signature Finisher:** **ROCK BOTTOM** – Hooks the opponent's neck with his right arm, lifts them straight up into the air, and drives them crashing into the mat with full body impact!
-* **Roman Reigns ("The Tribal Chief" - Career Unlock):**
-  * **Attire:** Imposing physique, full intricate Polynesian tribal sleeve tattoo, red ceremonial Ula Fala lei necklace, black tactical combat cargo pants, and gauntlets.
-  * **Signature Finisher:** **SPEAR & SUPERMAN PUNCH** – Drops low, charges with explosive momentum, and spears straight through the opponent's midsection into the canvas!
-  * **Unlock Threshold:** Unlocked automatically when the player earns **10,000 career points**!
+SLAMFORCE 3D is a high-fidelity, photorealistic 3D boxing combat game built for modern web browsers. Powered by **Three.js** for real-time WebGL rendering and **GSAP** for dynamic combat animations, time dilation, and cinematic cameras, it delivers the visceral impact, lightning-fast footwork, and authentic presentation of championship boxing.
 
 ---
 
-## 🚀 Authentic Pro Wrestling Features
+## 🌟 Real Boxing Champions Roster
 
-* **Real Wrestling Gear & Avatars (No Boxing Gloves!):**
-  * Replaced bulky boxing gloves with realistic **taped fists and hands**, **wristbands**, **elbow pads**, **knee pads**, and **wrestling boots**.
-  * Dynamic wrestler accessories: John Cena's dog tags and Cenation armbands, The Rock's gold chain and bull waistband, Roman Reigns' red Ula Fala lei necklace.
-  * Hyper-realistic, photo-mapped facial and muscular torso textures dynamically facing the camera at a three-quarter angle.
-* **Pro Wrestling Grapple Stances & Movement:**
-  * Wrestlers adopt an authentic **grapple-ready collar-and-elbow stance** with hands open/poised forward, broad shoulders, and wide athletic knee spreads.
-  * Procedural stalking ring walk: Powerful strides and breathing rhythms ready for tie-ups, takedowns, and counter-slams.
-* **Authentic Wrestling Strikes & Finishers:**
-  * **Light Strike (J):** Heavy Knife-Edge Chop / Forearm Smash with snappy chest impact audio.
-  * **Heavy Strike (K):** Running Discus Clothesline / Lariat swinging like an iron beam to knock opponents off their feet.
-  * **Signature Slam (L):** Contextual pro wrestling finishers (Attitude Adjustment, Rock Bottom, Spear) with dynamic slow-motion camera angles.
-* **Ringside WWE Commentary:**
-  * Replaced the boxing trainer with a **Ringside Commentator 🎙️** delivering live commentary on match start, heavy clotheslines, reversals, kickouts, and pins.
-* **Crowd Chants & Slogan Placards:**
-  * Arena spectators chant wrestler slogans every 9 seconds (*"LET'S GO CENA / CENA SUCKS!"*, *"IF YA SMELL!"*, *"ACKNOWLEDGE HIM!"*).
-  * 22% of spectators wave illuminated placard signs with slogans like `"CENA!"`, `"ROCKY!"`, `"ROMAN!"`, `"1-2-3!"`, and `"SLAM!"`.
-* **Signature Adrenaline Surge (Comeback Mode):**
-  * Landing 6 consecutive hits triggers an adrenaline surge with a cyan screen vignette, glowing wristbands, slow-motion bullet time, and double points!
-* **Referee 3-Count Pinfall & Kickout System:**
-  * Pin downed opponents or mash Spacebar to kick out before the referee counts 3!
+* **Muhammad Ali ("The Greatest"):**
+  * **Attire & Stance:** Authentic boxing stance, red Everlast gloves, classic white Everlast satin trunks with black stripe, white leather boxing boots.
+  * **Signature Knockout:** **PHANTOM RIGHT & ANCHOR PUNCH** – Rapid multi-punch combination culminating in the lightning-fast phantom right hand that sends opponents crashing to the canvas!
+  * **Style:** High agility and unmatched footwork speed ("Float like a butterfly, sting like a bee").
+* **Rocky Balboa ("The Italian Stallion"):**
+  * **Attire & Stance:** Southpaw/inside boxing stance, red Everlast gloves, royal blue satin trunks with red waistband and "BALBOA" insignia, striped ring socks, white boxing boots.
+  * **Signature Knockout:** **STALLION HOOK & OVERHAND RIGHT** – Devastating inside body hooks finished with a thunderous looping overhand right.
+  * **Style:** Iron chin, high punch power, and relentless inside pressure.
+* **Mike Tyson ("Iron Mike" / "The Baddest Man on the Planet" - Career Unlock):**
+  * **Attire & Stance:** Iconic peek-a-boo tight guard stance, red Everlast gloves, sleek black trunks, black boxing boots, authentic facial tribal tattoo.
+  * **Signature Knockout:** **DYNAMITE HOOK KNOCKOUT** – Explosive slipping entry followed by a brutal right hook to the body and left hook to the jaw.
+  * **Unlock Threshold:** Unlocked automatically when you earn **10,000 career points**!
+
+---
+
+## 🚀 Hyper-Realistic Features
+
+* **Photorealistic Full-Body Boxers (Zero Robot Dolls):**
+  * Built using head-to-toe, ultra-high-resolution photorealistic boxer cutouts with authentic faces, muscular anatomy, real Everlast boxing gloves, satin trunks, and boots.
+  * Dynamic, soft elliptical drop shadows that squash and stretch with footwork bounces.
+  * Angled orientation so both fighters' faces, upper bodies, and combat stances face directly toward the camera.
+* **Authentic Boxing Footwork & Bob-and-Weave:**
+  * Procedural boxing footwork: Rhythmic bouncing on the balls of the feet, head slips, breathing sways, and rapid stalking shuffles.
+* **Visceral Boxing Strikes & Knockout Mechanics:**
+  * **Fast Jab / Straight (J):** Snappy left jab or straight punch that builds combo streaks.
+  * **Power Hook / Overhand (K):** Heavy torque hook with step-in momentum that rocks opponents and shakes the camera.
+  * **Peek-a-Boo Guard / Block (I):** Tight defensive guard with impact dampening and counter-stun opportunities.
+  * **Clinch & Knockout Combination (L):** Close-range clinch triggering slow-motion cinematic camera angles and devastating multi-punch knockouts.
+* **Ringside Commentary & Stadium Atmosphere:**
+  * Live announcer commentary 🎙️ shouting callouts on counter stuns, combos, and knockouts.
+  * Dynamic crowd placards and cheering signs ("ALI!", "IRON MIKE", "THE GREATEST", "ROCKY!", "KNOCKOUT!", "CHAMP!").
+  * Periodic crowd chanting ("FLOAT LIKE A BUTTERFLY!", "TYSON! TYSON!", "NO PAIN! NO PAIN!").
+* **Adrenaline Focus Surge (Bullet Time):**
+  * 6-hit combo streaks trigger bullet-time Focus Mode with cyan glove energy, slow-motion movement, and double score damage!
+* **Referee 10-Count System:**
+  * When a boxer is knocked down, hit Spacebar to initiate the referee count. If you are knocked down, mash Spacebar to beat the count before 10!
 
 ---
 
 ## 🎹 Keyboard Controls
 
-| Key | Action | Details |
+| Key | Action | Boxing Technique |
 | :--- | :--- | :--- |
-| **A / D** | Stalk / Move | Walk and pace across the wrestling ring. |
-| **J** | Knife-Edge Chop | Fast forearm smash or chop to soften up the opponent. |
-| **K** | Discus Clothesline | Heavy swinging clothesline that knocks down the contender. |
-| **I** | Guard / Reverse | Block strikes. Time it right as opponent strikes to trigger a **Counter Stun**! |
-| **L** | Finisher Slam | Grapple at close range to hit the **Attitude Adjustment**, **Rock Bottom**, or **Spear**! |
-| **Space** | Pin / Kickout | Hold to pin a downed opponent, or mash rapidly to kick out of a pin. |
-| **C** | Toggle Camera View | Switch between **Classic Side View** and **Wrestler POV**. |
+| **A / D** | Footwork / Stalk | Step and pace forward/backward inside the ring ropes. |
+| **J** | Jab / Straight | Quick, crisp punches to build combo multipliers. |
+| **K** | Power Hook | Heavy overhand blow that pushes back and stuns opponents. |
+| **I** | Guard / Block | Tight peek-a-boo defense. Time it precisely as opponent punches to trigger a **Counter Stun**! |
+| **L** | Clinch & Finisher | Clinch at close range to unleash your champion's signature knockout combo. |
+| **Space** | 10-Count / Escape | Initiate referee count over a downed boxer, or mash rapidly to escape a count. |
+| **C** | Camera View | Toggle between **Elevated Broadcast View** and **Boxer POV**. |
 
 ---
 
 ## 🛠️ Technology Stack
 
-* **Three.js:** WebGL 3D rendering, procedural shaders, lighting, dynamic textures, and shadows.
-* **GSAP (GreenSock):** Skeletal humanoid rigging, bone rotations, and cinematic camera transitions.
-* **Web Audio API:** Zero-asset synthesized sound effects for chops, slams, crowd murmurs, roaring cheers, and referee counts.
-* **Vite:** Next-generation frontend build tooling and hot module replacement.
+* **Three.js:** Real-time WebGL PBR rendering, dynamic multi-point spotlights, soft shadows, and canvas texture shaders.
+* **GSAP (GreenSock):** Smooth combat timelines, punch lunges, torso tilts, impact shakes, and cinematic time dilation.
+* **Web Audio API:** Zero-dependency procedural synthesis for glove impacts, crowd cheers, murmurs, and referee counts.
+* **Vite:** Next-generation frontend build tooling.

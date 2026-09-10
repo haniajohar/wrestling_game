@@ -708,12 +708,12 @@ export class CombatSystem {
   triggerCrowdChant() {
     const pId = this.player.def.id;
     let chants = ["LET'S GO CHAMP!", "THIS IS AWESOME!", "HOLY SMOKES!", "FIGHT FOREVER!"];
-    if (pId === 'john_cena') {
-      chants = ["LET'S GO CENA!", "CENA! CENA!", "YOU CAN'T SEE ME!", "NEVER GIVE UP!"];
-    } else if (pId === 'the_rock') {
-      chants = ["ROCKY! ROCKY!", "IF YA SMELL!", "PEOPLE'S CHAMP!", "ELECTRIFYING!"];
-    } else if (pId === 'roman_reigns') {
-      chants = ["ROMAN! ROMAN!", "ACKNOWLEDGE HIM!", "TRIBAL CHIEF!", "BLOODLINE!"];
+    if (pId === 'muhammad_ali') {
+      chants = ["ALI! ALI!", "FLOAT LIKE A BUTTERFLY!", "THE GREATEST!", "RUMBLE IN THE JUNGLE!"];
+    } else if (pId === 'rocky_balboa') {
+      chants = ["ROCKY! ROCKY!", "GO THE DISTANCE!", "ITALIAN STALLION!", "NO PAIN! NO PAIN!"];
+    } else if (pId === 'mike_tyson') {
+      chants = ["TYSON! TYSON!", "IRON MIKE!", "KNOCKOUT!", "BADDEST MAN ON THE PLANET!"];
     }
 
     const chantText = chants[Math.floor(Math.random() * chants.length)];
