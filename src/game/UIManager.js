@@ -37,7 +37,10 @@ export class UIManager {
       controlsHelper: document.querySelector('.hud-controls-helper'),
       trainerPopup: document.getElementById('trainer-popup'),
       trainerText: document.getElementById('trainer-text'),
-      focusVignette: document.getElementById('focus-vignette')
+      focusVignette: document.getElementById('focus-vignette'),
+      roundBanner: document.getElementById('round-banner'),
+      roundBannerTitle: document.getElementById('round-banner-title'),
+      roundBannerAction: document.getElementById('round-banner-action')
     };
 
     // Results Screen Elements
@@ -64,6 +67,7 @@ export class UIManager {
     // Selection properties
     this.selectedWrestler = 'muhammad_ali';
     this.selectedDifficulty = 1;
+    this.isTwoPlayer = false;
 
     this.setupEventListeners();
     this.updateCareerProgress();
@@ -197,16 +201,39 @@ export class UIManager {
       });
     });
 
+    // 1-Player vs 2-Player Local Mode Selection
+    const mode1p = document.getElementById('btn-mode-1p');
+    const mode2p = document.getElementById('btn-mode-2p');
+    const p2Info = document.getElementById('p2-instructions');
+
+    if (mode1p && mode2p) {
+      mode1p.addEventListener('click', () => {
+        soundManagerInstance.playClick(349, 0.08);
+        this.isTwoPlayer = false;
+        mode1p.classList.add('active');
+        mode2p.classList.remove('active');
+        if (p2Info) p2Info.classList.add('hidden');
+      });
+
+      mode2p.addEventListener('click', () => {
+        soundManagerInstance.playClick(440, 0.08);
+        this.isTwoPlayer = true;
+        mode2p.classList.add('active');
+        mode1p.classList.remove('active');
+        if (p2Info) p2Info.classList.remove('hidden');
+      });
+    }
+
     // Start match
     this.buttons.launchMatch.addEventListener('click', () => {
       soundManagerInstance.playClick(587, 0.12);
-      this.game.startNewMatch(this.selectedWrestler, this.selectedDifficulty);
+      this.game.startNewMatch(this.selectedWrestler, this.selectedDifficulty, this.isTwoPlayer);
     });
 
     // Rematch / Return to menu
     this.buttons.rematch.addEventListener('click', () => {
       soundManagerInstance.playClick(587, 0.12);
-      this.game.startNewMatch(this.selectedWrestler, this.selectedDifficulty);
+      this.game.startNewMatch(this.selectedWrestler, this.selectedDifficulty, this.isTwoPlayer);
     });
 
     this.buttons.returnMenu.addEventListener('click', () => {
@@ -295,11 +322,24 @@ export class UIManager {
     if (this.hud.trainerPopup) this.hud.trainerPopup.classList.add('hidden');
     this.setFocusVignette(false);
 
-    // Play match start bell
-    setTimeout(() => {
-      soundManagerInstance.playBell();
+    // Show dramatic boxing round introduction banner
+    this.showRoundBanner("ROUND 1", "FIGHT!", 1800, () => {
       this.showTrainerSpeech("LADIES AND GENTLEMEN! THE BELL HAS RUNG FOR THIS TITLE FIGHT!", "🎙️");
-    }, 600);
+    });
+  }
+
+  showRoundBanner(title = "ROUND 1", action = "FIGHT!", duration = 1800, callback = null) {
+    if (!this.hud.roundBanner) return;
+    this.hud.roundBannerTitle.textContent = title;
+    this.hud.roundBannerAction.textContent = action;
+    this.hud.roundBanner.classList.remove('hidden');
+
+    soundManagerInstance.playFightBell();
+
+    setTimeout(() => {
+      if (this.hud.roundBanner) this.hud.roundBanner.classList.add('hidden');
+      if (callback) callback();
+    }, duration);
   }
 
   updateHealthBars(pHealthPercent, oppHealthPercent) {
@@ -421,12 +461,17 @@ export class UIManager {
     soundManagerInstance.playBell();
     setTimeout(() => soundManagerInstance.playBell(), 300);
 
-    if (playerWon) {
-      this.results.title.textContent = 'VICTORY!';
+    if (this.isTwoPlayer) {
+      this.results.title.textContent = playerWon ? 'PLAYER 1 WINS (KO)!' : 'PLAYER 2 WINS (KO)!';
       this.results.title.className = 'result-banner victory';
     } else {
-      this.results.title.textContent = 'DEFEAT';
-      this.results.title.className = 'result-banner defeat';
+      if (playerWon) {
+        this.results.title.textContent = 'VICTORY (KO)!';
+        this.results.title.className = 'result-banner victory';
+      } else {
+        this.results.title.textContent = 'DEFEAT (KO)';
+        this.results.title.className = 'result-banner defeat';
+      }
     }
 
     this.results.matchPoints.textContent = `+${matchPoints.toLocaleString()}`;

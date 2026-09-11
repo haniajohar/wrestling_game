@@ -56,6 +56,15 @@
         <button id="btn-back-to-menu" class="btn-back">&larr; BACK</button>
         <h2 class="section-title">SELECT YOUR CHAMPION</h2>
         
+        <!-- Game Mode Selection (1P vs AI or 2P Local Versus) -->
+        <div class="mode-selector-bar">
+          <button id="btn-mode-1p" class="mode-select-btn active" data-mode="1p">🥊 1-PLAYER (VS AI)</button>
+          <button id="btn-mode-2p" class="mode-select-btn" data-mode="2p">👥 2-PLAYER VERSUS (LOCAL)</button>
+        </div>
+        <div id="p2-instructions" class="p2-instructions-badge hidden">
+          <span>🎮 <strong>Player 1:</strong> A/D Move • J Jab • K Hook • I Guard • L Clinch &nbsp;|&nbsp; <strong>Player 2:</strong> Arrows Move • 4/U Jab • 5/O Hook • 6/P Guard • Enter Clinch</span>
+        </div>
+
         <!-- Character Carousel/Grid -->
         <div class="character-grid">
           
@@ -216,8 +225,15 @@
           <div class="trainer-avatar">🎙️</div>
           <div class="trainer-speech-box">
             <span class="trainer-name">RINGSIDE COMMENTARY</span>
-            <p id="trainer-text">LADIES AND GENTLEMEN, WELCOME TO SLAMFORCE WRESTLING!</p>
+            <p id="trainer-text">LADIES AND GENTLEMEN, WELCOME TO CHAMPIONSHIP BOXING!</p>
           </div>
+        </div>
+
+        <!-- Dramatic Boxing Bout Announcement Overlay (ROUND 1 / FIGHT / KNOCKDOWN / KNOCKOUT) -->
+        <div id="round-banner" class="round-banner hidden">
+          <div class="round-banner-sub">WORLD CHAMPIONSHIP BOUT</div>
+          <h1 id="round-banner-title" class="round-banner-title">ROUND 1</h1>
+          <div id="round-banner-action" class="round-banner-action">FIGHT!</div>
         </div>
 
         <!-- Top Health Bar Wrapper -->

@@ -2,12 +2,14 @@ import * as THREE from 'three';
 import { soundManagerInstance } from './SoundManager.js';
 
 export class CombatSystem {
-  constructor(player, opponent, cameraSystem, uiManager, gameManager) {
+  constructor(player, opponent, cameraSystem, uiManager, gameManager, isTwoPlayer = false) {
     this.player = player;
     this.opponent = opponent;
     this.camera = cameraSystem;
+    this.cameraSystem = cameraSystem;
     this.ui = uiManager;
     this.game = gameManager;
+    this.isTwoPlayer = isTwoPlayer;
 
     // Keys State
     this.keys = {
@@ -17,7 +19,14 @@ export class CombatSystem {
       k: false,
       l: false,
       i: false,
-      space: false
+      space: false,
+      arrowLeft: false,
+      arrowRight: false,
+      u: false,
+      o: false,
+      p: false,
+      enter: false,
+      shift: false
     };
 
     // Combat ranges
@@ -30,6 +39,7 @@ export class CombatSystem {
 
     // Cooldown timers
     this.playerLastAttackTime = 0;
+    this.p2LastAttackTime = 0;
     
     // AI Loop
     this.aiTimer = 0;
@@ -57,10 +67,13 @@ export class CombatSystem {
       const key = e.key.toLowerCase();
       
       // Stop defaults for game controls
-      if (['a', 'd', 'j', 'k', 'l', 'i', ' '].includes(key)) {
+      if (['a', 'd', 'j', 'k', 'l', 'i', ' '].includes(key) ||
+          ['arrowleft', 'arrowright', 'arrowup', 'arrowdown'].includes(key) ||
+          (this.isTwoPlayer && ['u', 'o', 'p', 'enter', '[', ']', '4', '5', '6'].includes(key))) {
         e.preventDefault();
       }
 
+      // Player 1 controls
       if (key === 'a') this.keys.a = true;
       if (key === 'd') this.keys.d = true;
       if (key === 'j') this.handlePlayerPunch();
@@ -68,12 +81,25 @@ export class CombatSystem {
       if (key === 'i') this.handlePlayerBlock(true);
       if (key === 'l') this.handlePlayerGrapple();
       if (key === ' ') this.handleSpacePress();
+
+      // Camera toggle
       if (key === 'c') {
-        this.cameraSystem.toggleMode();
+        this.camera.toggleMode();
         const camBtn = document.getElementById('toggle-camera-btn');
         if (camBtn) {
-          camBtn.textContent = this.cameraSystem.mode === 'tracking' ? '📷 VIEW: CLASSIC' : '📷 VIEW: WRESTLER POV';
+          camBtn.textContent = this.camera.mode === 'tracking' ? '📷 VIEW: CLASSIC' : '📷 VIEW: WRESTLER POV';
         }
+      }
+
+      // Player 2 controls (when 2-Player local mode is active)
+      if (this.isTwoPlayer) {
+        if (e.key === 'ArrowLeft') this.keys.arrowLeft = true;
+        if (e.key === 'ArrowRight') this.keys.arrowRight = true;
+        if (key === 'u' || key === '4') this.handleP2Punch();
+        if (key === 'o' || key === '5') this.handleP2Kick();
+        if (key === 'p' || key === '6') this.handleP2Block(true);
+        if (key === 'enter' || key === '[') this.handleP2Grapple();
+        if (e.code === 'ShiftRight' || e.key === 'Shift' || key === ']') this.handleP2Space();
       }
       
       // Visual keyboard feedback
@@ -82,17 +108,26 @@ export class CombatSystem {
 
     window.addEventListener('keyup', (e) => {
       const key = e.key.toLowerCase();
+      // Player 1
       if (key === 'a') this.keys.a = false;
       if (key === 'd') this.keys.d = false;
       if (key === 'i') this.handlePlayerBlock(false);
       if (key === ' ') this.keys.space = false;
+
+      // Player 2
+      if (this.isTwoPlayer) {
+        if (e.key === 'ArrowLeft') this.keys.arrowLeft = false;
+        if (e.key === 'ArrowRight') this.keys.arrowRight = false;
+        if (key === 'p' || key === '6') this.handleP2Block(false);
+        if (e.code === 'ShiftRight' || e.key === 'Shift' || key === ']') this.keys.shift = false;
+      }
       
       // Visual keyboard feedback
       this.ui.setKeyActive(e.key, false);
     });
   }
 
-  // Combat Actions
+  // Combat Actions - Player 1
   handlePlayerPunch() {
     if (this.game.isGameOver || this.refCountingActive) return;
     if (this.player.state !== 'idle' && this.player.state !== 'walking') return;
@@ -162,6 +197,75 @@ export class CombatSystem {
     }
   }
 
+  // Combat Actions - Player 2
+  handleP2Punch() {
+    if (this.game.isGameOver || this.refCountingActive) return;
+    if (this.opponent.state !== 'idle' && this.opponent.state !== 'walking') return;
+
+    const now = Date.now();
+    if (now - this.p2LastAttackTime < this.opponent.def.combat.punchCooldown) return;
+    this.p2LastAttackTime = now;
+
+    this.opponent.playPunch(() => {
+      this.resolveHit(this.opponent, this.player, 'punch');
+    });
+  }
+
+  handleP2Kick() {
+    if (this.game.isGameOver || this.refCountingActive) return;
+    if (this.opponent.state !== 'idle' && this.opponent.state !== 'walking') return;
+
+    const now = Date.now();
+    if (now - this.p2LastAttackTime < this.opponent.def.combat.kickCooldown) return;
+    this.p2LastAttackTime = now;
+
+    this.opponent.playDropkick(() => {
+      this.resolveHit(this.opponent, this.player, 'kick');
+    });
+  }
+
+  handleP2Block(isPressed) {
+    if (this.game.isGameOver || this.refCountingActive) return;
+
+    this.keys.p = isPressed;
+    this.opponent.playBlock(isPressed);
+  }
+
+  handleP2Grapple() {
+    if (this.game.isGameOver || this.refCountingActive) return;
+    if (this.opponent.state !== 'idle' && this.opponent.state !== 'walking') return;
+
+    const now = Date.now();
+    if (now - this.p2LastAttackTime < this.opponent.def.combat.grappleCooldown) return;
+    this.p2LastAttackTime = now;
+
+    this.opponent.playGrapple(() => {
+      this.resolveGrapple(this.opponent, this.player);
+    });
+  }
+
+  handleP2Space() {
+    this.keys.shift = true;
+
+    // 1. If player 1 is down and health is <= 0, initiate pin
+    if (this.player.state === 'down' && this.player.health <= 0 && !this.refCountingActive) {
+      const dist = Math.abs(this.opponent.position.x - this.player.position.x);
+      if (dist < 1.5) {
+        this.startPinSequence(this.opponent, this.player);
+      }
+    }
+
+    // 2. If player 2 is pinned, mash increases progress
+    if (this.refCountingActive && this.player.state === 'pinning') {
+      this.mashProgress = Math.min(100, this.mashProgress + 12);
+      this.ui.updateMashMeter(this.mashProgress);
+
+      if (this.mashProgress >= 100) {
+        this.triggerKickout(this.opponent, this.player);
+      }
+    }
+  }
+
   // Combat Resolutions
   resolveHit(attacker, defender, attackType) {
     if (defender.state === 'slammed' || defender.state === 'down' || defender.isInvulnerable) return;
@@ -180,9 +284,12 @@ export class CombatSystem {
         this.spawnPointPopup("BLOCKED!", defender.position.clone().add(new THREE.Vector3(0, 1.2, 0)), false);
         soundManagerInstance.playBlock();
         
-        // Counter check: if player blocks AI within a small window
+        // Counter check: if player blocks AI/opponent within a small window
         if (attacker === this.opponent && this.keys.i && (Date.now() - this.playerLastAttackTime < 250)) {
           // Trigger Counter!
+          this.triggerCounter(defender, attacker);
+        } else if (attacker === this.player && this.isTwoPlayer && this.keys.p && (Date.now() - this.p2LastAttackTime < 250)) {
+          // Player 2 counter!
           this.triggerCounter(defender, attacker);
         } else {
           // standard low block damage
@@ -207,7 +314,7 @@ export class CombatSystem {
       if (attacker.isPlayer) this.ui.updateCombo(attacker.comboCount);
 
       let finalDmg = baseDmg * (1 + (multiplier - 1) * 0.15);
-      if (attacker === this.opponent) {
+      if (attacker === this.opponent && !this.isTwoPlayer) {
         const diff = this.game.activeDifficulty;
         const diffDmgMult = diff === 3 ? 1.6 : (diff === 2 ? 1.25 : 1.0);
         finalDmg *= diffDmgMult;
@@ -227,6 +334,16 @@ export class CombatSystem {
         if (healthPercent < 35 && !this.lowHealthWarned) {
           this.lowHealthWarned = true;
           this.ui.showTrainerSpeech("You're taking a beating, kid! Keep your Block (I) up!", "👴");
+        }
+      }
+
+      // Dynamic Sweat Burst & Audience Camera Flashes on Impact!
+      if (this.game.arena) {
+        const hitPos = defender.position.clone().add(new THREE.Vector3(0, 1.8, 0));
+        const sweatCount = attackType === 'kick' ? 22 : 10;
+        this.game.arena.emitSweat(hitPos, attacker.direction, sweatCount);
+        if (attackType === 'kick') {
+          this.game.arena.triggerCameraFlurry(5);
         }
       }
 
@@ -265,22 +382,25 @@ export class CombatSystem {
       }
 
       // Points popup
-      if (attacker.isPlayer) {
+      if (attacker.isPlayer || this.isTwoPlayer) {
         let ptValue = Math.round(baseDmg * 15 * multiplier);
-        if (this.focusModeActive) ptValue *= 2;
-        this.game.awardMatchPoints(ptValue);
+        if (attacker.isPlayer && this.focusModeActive) ptValue *= 2;
+        if (attacker.isPlayer) this.game.awardMatchPoints(ptValue);
         
-        let popupText = `${attackType.toUpperCase()} +${ptValue}`;
-        if (this.focusModeActive) popupText = `🔥 FOCUS ${attackType.toUpperCase()} +${ptValue}`;
+        const prefix = attacker.isPlayer ? '' : 'P2 ';
+        let popupText = `${prefix}${attackType.toUpperCase()} +${ptValue}`;
+        if (attacker.isPlayer && this.focusModeActive) popupText = `🔥 FOCUS ${attackType.toUpperCase()} +${ptValue}`;
         
         const popupPos = defender.position.clone().add(new THREE.Vector3(0, 1.2, 0));
-        this.spawnPointPopup(popupText, popupPos, multiplier > 1 || this.focusModeActive);
+        this.spawnPointPopup(popupText, popupPos, multiplier > 1 || (attacker.isPlayer && this.focusModeActive));
 
         // Announcer combo milestones
-        if (attacker.comboCount === 3) {
-          this.ui.showTrainerSpeech("WHAT AN ONSLAUGHT! THE CROWD IS ON THEIR FEET!", "🎙️");
-        } else if (attacker.comboCount === 6) {
-          this.triggerFocusMode();
+        if (attacker.isPlayer) {
+          if (attacker.comboCount === 3) {
+            this.ui.showTrainerSpeech("WHAT AN ONSLAUGHT! THE CROWD IS ON THEIR FEET!", "🎙️");
+          } else if (attacker.comboCount === 6) {
+            this.triggerFocusMode();
+          }
         }
       }
     } else {
@@ -315,7 +435,7 @@ export class CombatSystem {
         
         // Damage opponent
         let finalDmg = attacker.def.combat.specialDamage;
-        if (attacker === this.opponent) {
+        if (attacker === this.opponent && !this.isTwoPlayer) {
           const diff = this.game.activeDifficulty;
           const diffDmgMult = diff === 3 ? 1.65 : (diff === 2 ? 1.3 : 1.0);
           finalDmg *= diffDmgMult;
@@ -323,8 +443,12 @@ export class CombatSystem {
         defender.takeDamage(Math.round(finalDmg));
         this.ui.updateHealthBars(this.player.health, this.opponent.health);
         
-        // Flash screen
+        // Flash screen, sweat explosion & audience camera flurry
         this.ui.triggerScreenFlash();
+        if (this.game.arena) {
+          this.game.arena.emitSweat(defender.position.clone().add(new THREE.Vector3(0, 1.4, 0)), attacker.direction, 35);
+          this.game.arena.triggerCameraFlurry(14);
+        }
         soundManagerInstance.playSlam();
         if (this.game.arena) this.game.arena.triggerCheer(1.5);
         soundManagerInstance.playCrowdRoar(1.4);
@@ -334,6 +458,8 @@ export class CombatSystem {
           const ptValue = Math.round(finalDmg * 30);
           this.game.awardMatchPoints(ptValue);
           this.spawnPointPopup(`${moveName}! +${ptValue}`, defender.position.clone().add(new THREE.Vector3(0, 1.2, 0)), true);
+        } else if (this.isTwoPlayer) {
+          this.spawnPointPopup(`P2 ${moveName}!`, defender.position.clone().add(new THREE.Vector3(0, 1.2, 0)), true);
         }
       });
 
@@ -342,14 +468,17 @@ export class CombatSystem {
     }
   }
 
-  triggerCounter(player, opponentAI) {
-    // Player countered the AI!
-    opponentAI.playStunned();
-    opponentAI.velocity.x -= opponentAI.direction * 2.0;
+  triggerCounter(defender, attacker) {
+    attacker.playStunned();
+    attacker.velocity.x -= attacker.direction * 2.0;
     
     // Show COUNTER text
-    this.spawnPointPopup("COUNTER STUN! +300", opponentAI.position.clone().add(new THREE.Vector3(0, 1.2, 0)), true);
-    this.game.awardMatchPoints(300);
+    if (defender.isPlayer) {
+      this.spawnPointPopup("COUNTER STUN! +300", attacker.position.clone().add(new THREE.Vector3(0, 1.2, 0)), true);
+      this.game.awardMatchPoints(300);
+    } else {
+      this.spawnPointPopup("P2 COUNTER STUN!", attacker.position.clone().add(new THREE.Vector3(0, 1.2, 0)), true);
+    }
     
     // Ringside commentary
     this.ui.showTrainerSpeech("REVERSAL! WHAT A COUNTER-SLAM OPPORTUNITY!", "🎙️");
@@ -394,16 +523,21 @@ export class CombatSystem {
     this.ui.showRefCountScreen();
     this.ui.updateRefCount(0);
 
-    // If AI is pinning player, show mash meter
     if (defender.isPlayer) {
-      this.ui.showPinPrompt("MASH SPACE TO KICK OUT!");
+      this.ui.showPinPrompt(this.isTwoPlayer ? "P1: MASH SPACE TO KICK OUT!" : "MASH SPACE TO KICK OUT!");
       this.ui.updateMashMeter(0);
-      this.ui.showTrainerSpeech("HE'S HOOKING THE LEG! MASH SPACEBAR QUICK!", "🎙️");
+      this.ui.showTrainerSpeech(this.isTwoPlayer ? "P1 IS PINNED! MASH SPACE QUICK!" : "HE'S HOOKING THE LEG! MASH SPACEBAR QUICK!", "🎙️");
     } else {
-      // Player pins AI: show prompt warning player to watch the count
-      this.ui.showPinPrompt("PINNING CONTENDER...");
-      this.ui.updateMashMeter(100); // hide the bar, just show text
-      this.ui.showTrainerSpeech("ONE! TWO! HOLD HIM DOWN FOR THE THREE COUNT!", "🎙️");
+      if (this.isTwoPlayer) {
+        this.ui.showPinPrompt("P2: MASH SHIFT / ] TO KICK OUT!");
+        this.ui.updateMashMeter(0);
+        this.ui.showTrainerSpeech("P2 IS PINNED! MASH SHIFT / ] QUICK!", "🎙️");
+      } else {
+        // Player pins AI: show prompt warning player to watch the count
+        this.ui.showPinPrompt("PINNING CONTENDER...");
+        this.ui.updateMashMeter(100); // hide the bar, just show text
+        this.ui.showTrainerSpeech("ONE! TWO! HOLD HIM DOWN FOR THE THREE COUNT!", "🎙️");
+      }
     }
   }
 
@@ -412,8 +546,11 @@ export class CombatSystem {
 
     this.pinTimer += deltaTime;
     
-    // AI Pinning Player: Decay mash progress over time
+    // Decay mash progress over time
     if (this.opponent.state === 'pinning') {
+      this.mashProgress = Math.max(0, this.mashProgress - this.mashDecay * deltaTime);
+      this.ui.updateMashMeter(this.mashProgress);
+    } else if (this.isTwoPlayer && this.player.state === 'pinning') {
       this.mashProgress = Math.max(0, this.mashProgress - this.mashDecay * deltaTime);
       this.ui.updateMashMeter(this.mashProgress);
     }
@@ -440,7 +577,7 @@ export class CombatSystem {
         this.game.endMatch(playerWon);
       } else {
         // Between counts, check if AI kicks out (if Player is pinning AI)
-        if (this.player.state === 'pinning') {
+        if (!this.isTwoPlayer && this.player.state === 'pinning') {
           const kickoutChance = this.calculateAIKickoutChance();
           if (Math.random() < kickoutChance) {
             this.triggerKickout(this.opponent, this.player);
@@ -623,8 +760,8 @@ export class CombatSystem {
       this.opponent.position.x -= pushDirection * (overlap / 2);
     }
     
-    // If AI is down, trigger auto-pin by AI if player is down
-    if (this.player.state === 'down' && this.player.health <= 0 && !this.refCountingActive && !this.game.isGameOver) {
+    // If AI is down, trigger auto-pin by AI if player is down (1-Player mode only)
+    if (!this.isTwoPlayer && this.player.state === 'down' && this.player.health <= 0 && !this.refCountingActive && !this.game.isGameOver) {
       const distToPlayer = Math.abs(this.opponent.position.x - this.player.position.x);
       if (distToPlayer < 1.5 && (this.opponent.state === 'idle' || this.opponent.state === 'walking')) {
         this.startPinSequence(this.opponent, this.player);
@@ -660,7 +797,7 @@ export class CombatSystem {
   }
 
   update(deltaTime) {
-    // 1. Process player movement keyboard controls
+    // 1. Process player 1 movement keyboard controls
     if (!this.game.isGameOver && !this.refCountingActive && this.player.state !== 'stunned' && this.player.state !== 'slammed' && this.player.state !== 'down' && this.player.state !== 'blocking') {
       let moved = false;
       const speed = 2.2 * this.player.def.combat.speedMultiplier;
@@ -680,12 +817,35 @@ export class CombatSystem {
         this.player.state = 'idle';
       }
     }
+
+    // 1b. Process Player 2 movement keyboard controls (2-Player local mode)
+    if (this.isTwoPlayer && !this.game.isGameOver && !this.refCountingActive && this.opponent.state !== 'stunned' && this.opponent.state !== 'slammed' && this.opponent.state !== 'down' && this.opponent.state !== 'blocking') {
+      let movedP2 = false;
+      const speedP2 = 2.2 * this.opponent.def.combat.speedMultiplier;
+
+      if (this.keys.arrowLeft) {
+        this.opponent.velocity.x = -speedP2;
+        this.opponent.state = 'walking';
+        movedP2 = true;
+      }
+      if (this.keys.arrowRight) {
+        this.opponent.velocity.x = speedP2;
+        this.opponent.state = 'walking';
+        movedP2 = true;
+      }
+
+      if (!movedP2) {
+        this.opponent.state = 'idle';
+      }
+    }
     
     // 2. spacing/prevent overlap
     this.updateSpacing(deltaTime);
     
-    // 3. AI decisions
-    this.updateAI(deltaTime);
+    // 3. AI decisions (Only active in 1-Player mode)
+    if (!this.isTwoPlayer) {
+      this.updateAI(deltaTime);
+    }
     
     // 4. Pinning updates
     this.updatePinning(deltaTime);

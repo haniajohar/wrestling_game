@@ -11,6 +11,7 @@ export class Arena {
     this.createStage();
     this.createLights();
     this.createCrowd();
+    this.createSweatEmitter();
   }
 
   createStage() {
@@ -20,46 +21,65 @@ export class Arena {
     
     // Draw procedural ring canvas texture for mat logo
     const matCanvas = document.createElement('canvas');
-    matCanvas.width = 512;
-    matCanvas.height = 512;
+    matCanvas.width = 1024;
+    matCanvas.height = 1024;
     const ctx = matCanvas.getContext('2d');
     
-    // Background canvas color
-    ctx.fillStyle = '#0f1118';
-    ctx.fillRect(0, 0, 512, 512);
+    // Background canvas color (classic heavy canvas texture)
+    ctx.fillStyle = '#0d111a';
+    ctx.fillRect(0, 0, 1024, 1024);
     
-    // Draw outer boundary lines
-    ctx.strokeStyle = '#00ffff';
-    ctx.lineWidth = 10;
-    ctx.strokeRect(15, 15, 482, 482);
+    // Outer boundary borders
+    ctx.strokeStyle = '#2563eb';
+    ctx.lineWidth = 16;
+    ctx.strokeRect(30, 30, 964, 964);
+
     ctx.strokeStyle = '#ffd700';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(28, 28, 456, 456);
-    
-    // Center circle
-    ctx.beginPath();
-    ctx.arc(256, 256, 120, 0, Math.PI * 2);
-    ctx.strokeStyle = '#ff3333';
     ctx.lineWidth = 6;
+    ctx.strokeRect(52, 52, 920, 920);
+    
+    // Center Championship Ring
+    ctx.beginPath();
+    ctx.arc(512, 512, 240, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(239, 68, 68, 0.8)';
+    ctx.lineWidth = 8;
     ctx.stroke();
 
-    // SLAMFORCE logo text
-    ctx.font = '900 36px "Orbitron", sans-serif';
+    ctx.beginPath();
+    ctx.arc(512, 512, 264, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255, 215, 0, 0.6)';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    // Championship Typography
+    ctx.font = '900 64px "Orbitron", sans-serif';
     ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'center';
-    ctx.fillText('SLAMFORCE', 256, 240);
-    ctx.font = '700 20px "Orbitron", sans-serif';
+    ctx.fillText('WORLD BOXING', 512, 470);
+
+    ctx.font = '800 40px "Orbitron", sans-serif';
     ctx.fillStyle = '#ffd700';
-    ctx.fillText('CHAMPIONSHIP', 256, 275);
-    ctx.fillStyle = '#00ffff';
-    ctx.fillText('★ 3D WebGL ★', 256, 305);
+    ctx.fillText('CHAMPIONSHIP', 512, 525);
+
+    ctx.font = '700 24px "Orbitron", sans-serif';
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillText('★ HEAVYWEIGHT TITLE BOUT ★', 512, 575);
+
+    // Corner Labels on Canvas Floor
+    ctx.font = '900 34px "Orbitron", sans-serif';
+    ctx.fillStyle = '#dc2626';
+    ctx.fillText('RED CORNER', 220, 180);
+
+    ctx.fillStyle = '#2563eb';
+    ctx.fillText('BLUE CORNER', 804, 180);
 
     const matTexture = new THREE.CanvasTexture(matCanvas);
+    matTexture.generateMipmaps = true;
     
     const matMaterial = new THREE.MeshStandardMaterial({
       map: matTexture,
-      roughness: 0.8,
-      metalness: 0.1,
+      roughness: 0.85,
+      metalness: 0.05,
     });
     
     const matMesh = new THREE.Mesh(matGeom, matMaterial);
@@ -104,6 +124,29 @@ export class Arena {
       post.castShadow = true;
       post.receiveShadow = true;
       this.scene.add(post);
+    });
+
+    // 3b. Authentic Boxing Turnbuckle Corner Pads
+    const padGeom = new THREE.BoxGeometry(0.38, 1.25, 0.38);
+    const cornerPads = [
+      { pos: new THREE.Vector3(-postOffset + 0.12, 0.9, -postOffset + 0.12), color: '#dc2626' }, // Back-Left: Red Corner
+      { pos: new THREE.Vector3(postOffset - 0.12, 0.9, -postOffset + 0.12), color: '#2563eb' },  // Back-Right: Blue Corner
+      { pos: new THREE.Vector3(-postOffset + 0.12, 0.9, postOffset - 0.12), color: '#e2e8f0' },  // Front-Left: Neutral White
+      { pos: new THREE.Vector3(postOffset - 0.12, 0.9, postOffset - 0.12), color: '#e2e8f0' },   // Front-Right: Neutral White
+    ];
+
+    cornerPads.forEach(({ pos, color }) => {
+      const padMat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(color),
+        roughness: 0.35,
+        metalness: 0.15,
+      });
+      const pad = new THREE.Mesh(padGeom, padMat);
+      pad.position.copy(pos);
+      pad.rotation.y = Math.PI / 4;
+      pad.castShadow = true;
+      pad.receiveShadow = true;
+      this.scene.add(pad);
     });
 
     // 4. Ropes (3 lines on each side)
@@ -514,5 +557,95 @@ export class Arena {
     this.ropes.forEach((rope, idx) => {
       rope.scale.z = 1.0 + Math.sin(time * 2 + idx) * 0.0008;
     });
+
+    // Animate active sweat droplets with gravity and velocity
+    if (this.sweatParticles && this.sweatMesh) {
+      const posAttr = this.sweatMesh.geometry.attributes.position;
+      let anyActive = false;
+      for (let i = 0; i < this.sweatParticles.length; i++) {
+        const p = this.sweatParticles[i];
+        if (p.active) {
+          anyActive = true;
+          p.life += deltaTime;
+          if (p.life >= p.maxLife) {
+            p.active = false;
+            p.pos.set(0, -50, 0);
+          } else {
+            p.vel.y -= 13.0 * deltaTime; // gravity
+            p.pos.addScaledVector(p.vel, deltaTime);
+          }
+          posAttr.setXYZ(i, p.pos.x, p.pos.y, p.pos.z);
+        }
+      }
+      if (anyActive) posAttr.needsUpdate = true;
+    }
+  }
+
+  createSweatEmitter() {
+    const count = 120;
+    const geom = new THREE.BufferGeometry();
+    const positions = new Float32Array(count * 3);
+    geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+    const mat = new THREE.PointsMaterial({
+      color: '#cbebfb',
+      size: 0.16,
+      transparent: true,
+      opacity: 0.9,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+
+    this.sweatParticles = [];
+    for (let i = 0; i < count; i++) {
+      this.sweatParticles.push({
+        active: false,
+        pos: new THREE.Vector3(0, -50, 0),
+        vel: new THREE.Vector3(0, 0, 0),
+        life: 0,
+        maxLife: 0.5
+      });
+      positions[i * 3] = 0;
+      positions[i * 3 + 1] = -50;
+      positions[i * 3 + 2] = 0;
+    }
+
+    this.sweatMesh = new THREE.Points(geom, mat);
+    this.scene.add(this.sweatMesh);
+  }
+
+  emitSweat(originPos, sprayDirectionX, count = 16) {
+    if (!this.sweatParticles) return;
+    let spawned = 0;
+    for (let i = 0; i < this.sweatParticles.length && spawned < count; i++) {
+      const p = this.sweatParticles[i];
+      if (!p.active) {
+        p.active = true;
+        p.pos.copy(originPos).add(new THREE.Vector3(
+          (Math.random() - 0.5) * 0.25,
+          (Math.random() - 0.5) * 0.35,
+          (Math.random() - 0.5) * 0.25
+        ));
+        p.vel.set(
+          sprayDirectionX * (2.2 + Math.random() * 3.8),
+          1.6 + Math.random() * 2.8,
+          (Math.random() - 0.5) * 3.2
+        );
+        p.life = 0;
+        p.maxLife = 0.35 + Math.random() * 0.3;
+        spawned++;
+      }
+    }
+  }
+
+  triggerCameraFlurry(count = 8) {
+    if (!this.flashSpheres || this.flashSpheres.length === 0) return;
+    for (let i = 0; i < count; i++) {
+      const idx = Math.floor(Math.random() * this.flashSpheres.length);
+      const flash = this.flashSpheres[idx];
+      flash.userData.isActive = true;
+      flash.material.opacity = 1.0;
+      flash.material.color.set(Math.random() < 0.2 ? '#67e8f9' : '#ffffff');
+    }
   }
 }

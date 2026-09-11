@@ -75,7 +75,7 @@ export class GameManager {
     this.renderer.setSize(window.innerWidth, window.innerHeight);
   }
 
-  startNewMatch(wrestlerId, difficulty) {
+  startNewMatch(wrestlerId, difficulty, isTwoPlayer = false, p2WrestlerId = null) {
     this.isGameOver = false;
     this.matchPoints = 0;
     this.matchTimer = 120;
@@ -83,6 +83,7 @@ export class GameManager {
     this.timerAcc = 0;
     this.timeScale = 1.0;
     this.activeDifficulty = difficulty;
+    this.isTwoPlayer = isTwoPlayer;
     
     // Reset camera system view to Classic
     if (this.cameraSystem) {
@@ -102,13 +103,13 @@ export class GameManager {
     // 2. Resolve wrestler choices
     const pDef = WRESTLERS[wrestlerId];
     
-    // Select AI wrestler randomly from remaining options
+    // Select opponent wrestler (Player 2 or random remaining champion)
     const remainingIds = Object.keys(WRESTLERS).filter(id => id !== wrestlerId);
-    const oppId = remainingIds[Math.floor(Math.random() * remainingIds.length)];
+    const oppId = p2WrestlerId || remainingIds[Math.floor(Math.random() * remainingIds.length)];
     const oDef = WRESTLERS[oppId];
 
     // 3. Instantiate fighters
-    // Player starts on the left (-X), Opponent on the right (+X)
+    // Player 1 starts on the left (-X), Player 2 / AI on the right (+X)
     this.player = new Fighter(this.scene, pDef, true, -2.5);
     this.opponent = new Fighter(this.scene, oDef, false, 2.5);
 
@@ -118,13 +119,18 @@ export class GameManager {
       this.opponent,
       this.cameraSystem,
       this.ui,
-      this
+      this,
+      this.isTwoPlayer
     );
 
     // 5. Setup HUD display
     let levelText = 'LEVEL 1 - EASY';
-    if (difficulty === 2) levelText = 'LEVEL 2 - MEDIUM';
-    if (difficulty === 3) levelText = 'LEVEL 3 - HARD';
+    if (isTwoPlayer) {
+      levelText = '👥 2-PLAYER LOCAL';
+    } else {
+      if (difficulty === 2) levelText = 'LEVEL 2 - MEDIUM';
+      if (difficulty === 3) levelText = 'LEVEL 3 - HARD';
+    }
 
     this.ui.setupMatchHUD(pDef.name, oDef.name, levelText);
     this.ui.showScreen('hud');
