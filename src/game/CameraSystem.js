@@ -102,8 +102,8 @@ export class CameraSystem {
       const distance = Math.abs(p1.x - p2.x);
       
       // Dynamic camera offsets: broadcast elevated ringside view
-      const targetZ = Math.max(5.8, Math.min(9.5, distance * 0.9 + 4.6));
-      const targetY = 1.95 + targetZ * 0.08; // clear broadcast elevation looking over front ropes
+      const targetZ = Math.max(4.8, Math.min(8.0, distance * 0.72 + 3.2));
+      const targetY = 1.68 + targetZ * 0.05; // clear broadcast elevation looking over front ropes
       const targetX = mid.x;
 
       // Lerp camera position
@@ -112,7 +112,7 @@ export class CameraSystem {
       this.camera.position.z = THREE.MathUtils.lerp(this.camera.position.z, targetZ, 0.08);
       
       // Lerp lookAt target at fighter chest level
-      this.targetLookAt.set(mid.x, 1.35, 0);
+      this.targetLookAt.set(mid.x, 1.30, 0);
     } else if (this.mode === 'boxerpov') {
       const p = player.position;
       const o = opponent.position;

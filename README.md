@@ -33,12 +33,20 @@ SLAMFORCE 3D is a high-fidelity, photorealistic 3D championship boxing game buil
 
 ---
 
-## 🚀 Hyper-Realistic Features
+## 🚀 Hyper-Realistic 3D Character & Arena Features
 
-* **Photorealistic Full-Body Boxers (Zero Robot Dolls):**
-  * Built using head-to-toe, ultra-high-resolution photorealistic boxer cutouts with authentic faces, muscular anatomy, real Everlast boxing gloves, satin trunks, and boots.
-  * Dynamic, soft elliptical drop shadows that squash and stretch with footwork bounces.
-  * Angled orientation so both fighters' faces, upper bodies, and combat stances face directly toward the camera.
+* **True 3D Articulated Animated Boxers:**
+  * Fully articulated 3D character rigs with independent bone hierarchy: Root/Pelvis, Spine, Muscular Chest, Neck, 3D Head, Shoulders, Elbows, Wrists, Hips, Knees, and Boots.
+  * **Beveled Anatomical Sculpting:** Muscular heavyweight pectorals and 6-pack abdominal walls built with smooth beveled `ExtrudeGeometry` contours catching specular rim lighting and sweat sheen.
+  * **Championship Facial Likeness:** Curved frontal 3D head plates with high-definition likenesses of Muhammad Ali, Rocky Balboa, and Mike Tyson (featuring signature tribal face tattoo).
+  * **Authentic 3D Boxing Gear:**
+    * Volumetric glossy leather boxing gloves with distinct thumb pods, wrist collars, and athletic white wrist wrap tape.
+    * Flared satin boxing shorts with gold championship waistband medallions and lateral racing stripes.
+    * High-top lace-up boxing boots with white rubber traction soles resting firmly on the canvas floor and striped ring socks.
+  * **60FPS Procedural Boxing Animations:**
+    * Sinusoidal rhythm bounce and boxer footwork shuffle.
+    * Chest expansion breathing and head slip pendulum bob-and-weave.
+    * Kinetic snapping jabs (J key), sweeping power hooks (K key), double-arm peek-a-boo defense (I key), and full 3D knockdown collapse.
 * **Championship Boxing Ring & Arena Authenticity:**
   * High-resolution **WORLD BOXING CHAMPIONSHIP ★ HEAVYWEIGHT TITLE BOUT ★** canvas mat with concentric championship ring markings.
   * Designated **RED CORNER** and **BLUE CORNER** canvas floor markings.

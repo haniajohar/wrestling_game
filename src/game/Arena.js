@@ -207,11 +207,11 @@ export class Arena {
 
   createLights() {
     // Soft ambient fill
-    const ambientLight = new THREE.AmbientLight('#2a324b', 1.4);
+    const ambientLight = new THREE.AmbientLight('#2a324b', 1.5);
     this.scene.add(ambientLight);
 
     // Camera-facing Front Key Light (Brightly illuminates boxers' faces, gloves, and trunks)
-    const frontLight = new THREE.DirectionalLight('#ffffff', 3.0);
+    const frontLight = new THREE.DirectionalLight('#fffdfa', 3.6);
     frontLight.position.set(0, 4.5, 8.5);
     frontLight.target.position.set(0, 1.3, 0);
     this.scene.add(frontLight);
@@ -219,7 +219,7 @@ export class Arena {
     this.lights.push(frontLight);
 
     // Back Rim Light (Separates boxers from background with sharp muscular rim highlight)
-    const backRim = new THREE.DirectionalLight('#e0f2fe', 1.8);
+    const backRim = new THREE.DirectionalLight('#e0f2fe', 2.4);
     backRim.position.set(0, 5.5, -6.5);
     backRim.target.position.set(0, 1.3, 0);
     this.scene.add(backRim);
@@ -332,9 +332,9 @@ export class Arena {
     // 4 sides around the ring: Left, Right, Front, Back
     const sides = ['left', 'right', 'front', 'back'];
     const tiers = [
-      { dist: 8.2, height: 0.15 },
-      { dist: 10.4, height: 0.75 },
-      { dist: 12.6, height: 1.35 }
+      { dist: 10.5, height: 0.65 },
+      { dist: 13.0, height: 1.45 },
+      { dist: 15.5, height: 2.35 }
     ];
 
     sides.forEach((side) => {
